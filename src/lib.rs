@@ -62,9 +62,50 @@ async fn main() {
                         }
                     }
 
+                    if start(&game_state, &settings) {
+                        asr::timer::start();
+                    }
+
+                    if reset(&game_state, &settings) {
+                        asr::timer::reset();
+                    }
+
                     next_tick().await;
                 }
             })
             .await;
     }
+}
+
+fn start(game_state: &GameState, settings: &Settings) -> bool {
+    match settings.timer_mode {
+        TimerMode::FullGame => {
+            if settings.start_new_file {
+                return game_state.timer_state.current == 1
+                    && game_state.timer_state.old == 0
+                    && (game_state.time_piece_count.current == 0
+                        || game_state.time_piece_count.current == -1);
+            } else {
+                return game_state.timer_state.current == 1 && game_state.timer_state.old == 0;
+            }
+        }
+        TimerMode::IL => {
+            return game_state.act_timer_is_visible.current == 1
+                && game_state.accum_act_time.current == 0.;
+        }
+    }
+}
+
+fn reset(game_state: &GameState, settings: &Settings) -> bool {
+    if game_state.timer_state.current == 0 && game_state.timer_state.old == 1 {
+        return true;
+    }
+
+    if settings.timer_mode == TimerMode::IL {
+        return (game_state.act_timer_is_visible.current == 0
+            && game_state.act_timer_is_visible.old == 1)
+            || (game_state.act_time.decreased() && game_state.act_time.current == 0.);
+    }
+
+    false
 }
