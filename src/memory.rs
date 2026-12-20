@@ -1,7 +1,7 @@
 use crate::PROCESS_NAME;
 use asr::future::next_tick;
 use asr::signature::Signature;
-use asr::timer::set_variable_float;
+use asr::timer::{set_variable_float, set_variable_int};
 use asr::watcher::{Pair, Watcher};
 use asr::{Address, Process, print_message};
 
@@ -12,31 +12,35 @@ pub struct GameState {
     game_watchers: GameWatchers,
 
     // game vars
-    pub timer_state: Pair<bool>,
+    pub timer_state: Pair<u32>,
     pub unpause_time: Pair<f64>,
-    pub game_timer_is_paused: Pair<bool>,
-    pub act_timer_is_paused: Pair<bool>,
-    pub act_timer_is_visible: Pair<bool>,
-    pub unpause_time_is_dirty: Pair<bool>,
-    pub just_got_time_piece: Pair<bool>,
-    pub fake_game_time: Pair<f64>,
-    pub fake_act_time: Pair<f64>,
+    pub game_timer_is_paused: Pair<u32>,
+    pub act_timer_is_paused: Pair<u32>,
+    pub act_timer_is_visible: Pair<u32>,
+    pub unpause_time_is_dirty: Pair<u32>,
+    pub just_got_time_piece: Pair<u32>,
+    /// updates on load screens only
+    pub accum_game_time: Pair<f64>,
+    /// updates on load screens only
+    pub accum_act_time: Pair<f64>,
+    /// the igt the player sees
     pub game_time: Pair<f64>,
+    /// the act timer the player sees
     pub act_time: Pair<f64>,
     pub time_piece_count: Pair<i32>,
 }
 
 #[derive(Default)]
 struct GameWatchers {
-    timer_state: Watcher<bool>,
+    timer_state: Watcher<u32>,
     unpause_time: Watcher<f64>,
-    game_timer_is_paused: Watcher<bool>,
-    act_timer_is_paused: Watcher<bool>,
-    act_timer_is_visible: Watcher<bool>,
-    unpause_time_is_dirty: Watcher<bool>,
-    just_got_time_piece: Watcher<bool>,
-    fake_game_time: Watcher<f64>,
-    fake_act_time: Watcher<f64>,
+    game_timer_is_paused: Watcher<u32>,
+    act_timer_is_paused: Watcher<u32>,
+    act_timer_is_visible: Watcher<u32>,
+    unpause_time_is_dirty: Watcher<u32>,
+    just_got_time_piece: Watcher<u32>,
+    accum_game_time: Watcher<f64>,
+    accum_act_time: Watcher<f64>,
     game_time: Watcher<f64>,
     act_time: Watcher<f64>,
     time_piece_count: Watcher<i32>,
@@ -72,18 +76,111 @@ impl GameState {
     pub fn update(&mut self, process: &Process) {
         let timr_address = self.sig_scan_addresses.timr;
 
-        let game_time_res = process.read::<f64>(timr_address.add(0x34));
-        if let Ok(val) = game_time_res {
-            let game_time_pair = self.game_watchers.game_time.update_infallible(val);
-            self.game_time = *game_time_pair;
-        }
+        if let Ok(struct_data) = process.read::<TimerDataStruct>(timr_address.add(0x4)) {
+            let timer_state_pair = self
+                .game_watchers
+                .timer_state
+                .update_infallible(struct_data.timer_state);
+            self.timer_state = *timer_state_pair;
+            set_variable_int("Timer State", timer_state_pair.current);
 
-        let act_time_res = process.read::<f64>(timr_address.add(0x3C));
-        if let Ok(val) = act_time_res {
-            let act_time_pair = self.game_watchers.act_time.update_infallible(val);
+            let unpause_time_pair = self
+                .game_watchers
+                .unpause_time
+                .update_infallible(struct_data.unpause_time);
+            self.unpause_time = *unpause_time_pair;
+            set_variable_float("Unpause Time", unpause_time_pair.current);
+
+            let game_timer_is_paused_pair = self
+                .game_watchers
+                .game_timer_is_paused
+                .update_infallible(struct_data.game_timer_is_paused);
+            self.game_timer_is_paused = *game_timer_is_paused_pair;
+            set_variable_int("Game Timer Paused", game_timer_is_paused_pair.current);
+
+            let act_timer_is_paused_pair = self
+                .game_watchers
+                .act_timer_is_paused
+                .update_infallible(struct_data.act_timer_is_paused);
+            self.act_timer_is_paused = *act_timer_is_paused_pair;
+            set_variable_int("Act Timer Paused", act_timer_is_paused_pair.current);
+
+            let act_timer_is_visible_pair = self
+                .game_watchers
+                .act_timer_is_visible
+                .update_infallible(struct_data.act_timer_is_visible);
+            self.act_timer_is_visible = *act_timer_is_visible_pair;
+            set_variable_int("Act Timer Visible", act_timer_is_visible_pair.current);
+
+            let unpause_time_is_dirty_pair = self
+                .game_watchers
+                .unpause_time_is_dirty
+                .update_infallible(struct_data.unpause_time_is_dirty);
+            self.unpause_time_is_dirty = *unpause_time_is_dirty_pair;
+            set_variable_int("Unpause Time Is Dirty", unpause_time_is_dirty_pair.current);
+
+            let just_got_time_piece_pair = self
+                .game_watchers
+                .just_got_time_piece
+                .update_infallible(struct_data.just_got_time_piece);
+            self.just_got_time_piece = *just_got_time_piece_pair;
+            set_variable_int("Just Got Time Piece", just_got_time_piece_pair.current);
+
+            let accum_game_time_pair = self
+                .game_watchers
+                .accum_game_time
+                .update_infallible(struct_data.accum_game_time);
+            self.accum_game_time = *accum_game_time_pair;
+            set_variable_float("Accum Game Time", accum_game_time_pair.current);
+
+            let accum_act_time_pair = self
+                .game_watchers
+                .accum_act_time
+                .update_infallible(struct_data.accum_act_time);
+            self.accum_act_time = *accum_act_time_pair;
+            set_variable_float("Accum Act Time", accum_act_time_pair.current);
+
+            let game_time_pair = self
+                .game_watchers
+                .game_time
+                .update_infallible(struct_data.game_time);
+            self.game_time = *game_time_pair;
+            set_variable_float("Game Time", game_time_pair.current);
+
+            let act_time_pair = self
+                .game_watchers
+                .act_time
+                .update_infallible(struct_data.act_time);
             self.act_time = *act_time_pair;
+            set_variable_float("Act Time", act_time_pair.current);
+
+            let time_piece_count_pair = self
+                .game_watchers
+                .time_piece_count
+                .update_infallible(struct_data.time_piece_count);
+            self.time_piece_count = *time_piece_count_pair;
+            set_variable_int("Time Piece Count", time_piece_count_pair.current);
         }
     }
+}
+
+#[repr(C, packed(4))]
+#[derive(Clone, Copy, bytemuck::Zeroable, bytemuck::Pod)]
+struct TimerDataStruct {
+    timer_state: u32,
+    unpause_time: f64,
+
+    game_timer_is_paused: u32,
+    act_timer_is_paused: u32,
+    act_timer_is_visible: u32,
+    unpause_time_is_dirty: u32,
+    just_got_time_piece: u32,
+
+    accum_game_time: f64,
+    accum_act_time: f64,
+    game_time: f64,
+    act_time: f64,
+    time_piece_count: i32,
 }
 
 #[derive(Default)]

@@ -24,6 +24,7 @@ asr = { git = "https://github.com/LiveSplit/asr", features = [
     # "sms", # Accessing SEGA Master System / GameGear emulators.
     # "wii", # Accessing Wii emulators.
 ] }
+bytemuck = { version = "1.25.2", features = ["derive"] }
 
 [lib]
 crate-type = ["cdylib"]
