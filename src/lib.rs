@@ -40,6 +40,8 @@ async fn main() {
             }
         };
 
+        let mut should_split = false;
+
         process
             .until_closes(async {
                 let Some(mut game_state) = GameState::new(&process).await else {
@@ -70,6 +72,27 @@ async fn main() {
                         asr::timer::reset();
                     }
 
+                    // the time piece count doesn't always count up in sync with the IGT updating
+                    // so make sure that the next split happens when the timer updates, and not a frame early
+                    if !should_split {
+                        should_split = trigger_split(&game_state, &settings);
+                    }
+
+                    match settings.timer_mode {
+                        TimerMode::FullGame => {
+                            if game_state.game_time.increased() && should_split {
+                                asr::timer::split();
+                                should_split = false;
+                            }
+                        }
+                        TimerMode::IL => {
+                            if game_state.act_time.increased() && should_split {
+                                asr::timer::split();
+                                should_split = false;
+                            }
+                        }
+                    }
+
                     next_tick().await;
                 }
             })
@@ -78,6 +101,10 @@ async fn main() {
 }
 
 fn start(game_state: &GameState, settings: &Settings) -> bool {
+    if !settings.start {
+        return false;
+    }
+
     match settings.timer_mode {
         TimerMode::FullGame => {
             if settings.start_new_file {
@@ -97,6 +124,10 @@ fn start(game_state: &GameState, settings: &Settings) -> bool {
 }
 
 fn reset(game_state: &GameState, settings: &Settings) -> bool {
+    if !settings.reset {
+        return false;
+    }
+
     if game_state.timer_state.current == 0 && game_state.timer_state.old == 1 {
         return true;
     }
@@ -105,6 +136,19 @@ fn reset(game_state: &GameState, settings: &Settings) -> bool {
         return (game_state.act_timer_is_visible.current == 0
             && game_state.act_timer_is_visible.old == 1)
             || (game_state.act_time.decreased() && game_state.act_time.current == 0.);
+    }
+
+    false
+}
+
+fn trigger_split(game_state: &GameState, settings: &Settings) -> bool {
+    if settings.split_simple_tp {
+        if game_state.time_piece_count.current == game_state.time_piece_count.old + 1
+            || (game_state.just_got_time_piece.current == 1
+                && game_state.just_got_time_piece.old == 0)
+        {
+            return true;
+        }
     }
 
     false

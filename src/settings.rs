@@ -35,11 +35,8 @@ pub struct Settings {
     _split_simple: Title,
 
     #[default = true]
-    /// New Time Piece
-    pub split_simple_new_tp: bool,
-    #[default = true]
-    /// Any Time Piece
-    pub split_simple_any_tp: bool,
+    /// Time Pieces
+    pub split_simple_tp: bool,
     // #[default = false]
     // /// Act Entry
     // pub split_simple_act_entry: bool,
