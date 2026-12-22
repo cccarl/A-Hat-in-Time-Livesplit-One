@@ -37,25 +37,27 @@ pub struct Settings {
     #[default = true]
     /// Time Pieces
     pub split_simple_tp: bool,
-    // #[default = false]
-    // /// Act Entry
-    // pub split_simple_act_entry: bool,
-    // #[default = false]
-    // /// Death Wish Back To Hub
-    // pub split_simple_dw_bth: bool,
-    // #[default = false]
-    // /// Yarn
-    // pub splits_simple_yarn: bool,
-    // #[default = false]
-    // /// Checkpoint
-    // pub splits_simple_cp: bool,
-    // #[default = false]
-    // /// Mafia Town - Welcome to Mafia Town Fight Start
-    // pub splits_detailed_cp_1_1_1: bool,
-    // #[default = false]
-    // /// Mafia Town - Welcome to Mafia Town Time Piece
-    // pub splits_detailed_tp_1_1: bool,
-
+    #[default = false]
+    /// Act Entry
+    pub split_simple_act_entry: bool,
+    #[default = true]
+    /// Death Wish Back To Hub
+    pub split_simple_dw_bth: bool,
+    #[default = true]
+    /// Death Wish Seal The Deal
+    pub split_simple_std: bool,
+    #[default = false]
+    /// Checkpoint
+    pub splits_simple_cp: bool,
+    #[default = false]
+    /// Yarn
+    pub splits_simple_yarn: bool,
+    //#[default = false]
+    ///// Mafia Town - Welcome to Mafia Town Fight Start
+    //pub splits_detailed_cp_1_1_1: bool,
+    //#[default = false]
+    ///// Mafia Town - Welcome to Mafia Town Time Piece
+    //pub splits_detailed_tp_1_1: bool,
     // #[default = false]
     // /// Mafia Town - Barrel Battle Fight Start
     // pub splits_detailed_cp_1_2_1: bool,

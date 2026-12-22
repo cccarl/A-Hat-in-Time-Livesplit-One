@@ -151,5 +151,42 @@ fn trigger_split(game_state: &GameState, settings: &Settings) -> bool {
         }
     }
 
+    //vars.actTimerIsVisible.Current == 1 && vars.actTimerIsVisible.Old == 0 && vars.currentRift == "none" && settings["splits_actEntry"] && !settings["settings_ILMode"]
+    // TODO act entry, needs current rift so it's WIP, that only got achieved with hat kid's position
+    // if settings.split_simple_act_entry
+    //     && game_state.act_timer_is_visible.current == 1
+    //     && game_state.act_timer_is_visible.old == 0
+    //     && settings.timer_mode != TimerMode::IL
+    // {
+    //     return true;
+    // }
+
+    // TODO missing: ellapsed timer since split > 9 to avoid double splits when a TP split triggers,
+    if settings.split_simple_dw_bth
+        && game_state.chapter.current == 97
+        && game_state.chapter.old != 97
+    {
+        return true;
+    }
+    // TODO save last chapter that was entered, that way the condition "vars.lastChapter == 5" can be added for better consistency
+    if settings.split_simple_std
+        && game_state.just_got_time_piece.current == 1
+        && game_state.just_got_time_piece.old == 0
+        && game_state.chapter.current == 3
+    {
+        return true;
+    }
+
+    if settings.splits_simple_yarn && game_state.yarn.current == game_state.yarn.old + 1 {
+        return true;
+    }
+
+    if settings.splits_simple_cp
+        && game_state.checkpoint.increased()
+        && game_state.checkpoint.current != 0
+    {
+        return true;
+    }
+
     false
 }

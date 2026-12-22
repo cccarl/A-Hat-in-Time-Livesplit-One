@@ -1,4 +1,5 @@
 use crate::PROCESS_NAME;
+use asr::PointerSize::Bit64;
 use asr::future::next_tick;
 use asr::signature::Signature;
 use asr::timer::{set_variable_float, set_variable_int};
@@ -28,6 +29,11 @@ pub struct GameState {
     /// the act timer the player sees
     pub act_time: Pair<f64>,
     pub time_piece_count: Pair<i32>,
+
+    pub chapter: Pair<i32>,
+    pub act: Pair<i32>,
+    pub checkpoint: Pair<i32>,
+    pub yarn: Pair<i32>,
 }
 
 #[derive(Default)]
@@ -44,6 +50,11 @@ struct GameWatchers {
     game_time: Watcher<f64>,
     act_time: Watcher<f64>,
     time_piece_count: Watcher<i32>,
+
+    chapter: Watcher<i32>,
+    act: Watcher<i32>,
+    checkpoint: Watcher<i32>,
+    yarn: Watcher<i32>,
 }
 
 impl GameState {
@@ -149,6 +160,40 @@ impl GameState {
                 .update_infallible(struct_data.time_piece_count);
             set_variable_int("Time Piece Count", self.time_piece_count.current);
         }
+
+        if let Some(save_data_address) = self.sig_scan_addresses.save_data {
+            let chapter: Option<i32> = process
+                .read_pointer_path(save_data_address, Bit64, &[0, 0x68, 0x108])
+                .ok();
+            if let Some(pair) = self.game_watchers.chapter.update(chapter) {
+                self.chapter = *pair;
+                set_variable_int("Chapter", pair.current);
+            }
+
+            let act: Option<i32> = process
+                .read_pointer_path(save_data_address, Bit64, &[0, 0x68, 0x10C])
+                .ok();
+            if let Some(pair) = self.game_watchers.act.update(act) {
+                self.act = *pair;
+                set_variable_int("Act", pair.current);
+            }
+
+            let checkpoint: Option<i32> = process
+                .read_pointer_path(save_data_address, Bit64, &[0, 0x68, 0x110])
+                .ok();
+            if let Some(pair) = self.game_watchers.checkpoint.update(checkpoint) {
+                self.checkpoint = *pair;
+                set_variable_int("Checkpoint", pair.current);
+            }
+
+            let yarn: Option<i32> = process
+                .read_pointer_path(save_data_address, Bit64, &[0, 0x68, 0xF0])
+                .ok();
+            if let Some(pair) = self.game_watchers.yarn.update(yarn) {
+                self.yarn = *pair;
+                set_variable_int("Yarn", pair.current);
+            }
+        }
     }
 }
 
@@ -174,6 +219,8 @@ struct TimerDataStruct {
 #[derive(Default)]
 struct SigScanAddresses {
     timr: Address,
+    // may not always work
+    save_data: Option<Address>,
 }
 
 impl SigScanAddresses {
@@ -201,7 +248,19 @@ impl SigScanAddresses {
         );
         next_tick().await;
 
-        Some(Self { timr: timr? })
+        // for DLC patches before ~2022
+        let save_data_base = Self::scan_rel(
+            process,
+            Signature::<16>::new("48 8B 05 ?? ?? ?? ?? 48 8B 74 24 ?? 48 83 C4 50"),
+            3,
+        );
+
+        next_tick().await;
+
+        Some(Self {
+            timr: timr?,
+            save_data: save_data_base,
+        })
     }
 
     /// Finds a RIP-relative global pointer referenced by an instruction.
