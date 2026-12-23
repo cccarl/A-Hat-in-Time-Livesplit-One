@@ -44,6 +44,7 @@ async fn main() {
         let mut should_split = false;
         let mut just_entered_rift = false;
         let mut current_rift: Option<&str> = None;
+        let mut last_split_time: f64 = 0.;
 
         process
             .until_closes(async {
@@ -77,6 +78,9 @@ async fn main() {
                     if game_state.timer_state.current == 0 {
                         current_rift = None;
                     }
+                    if just_entered_rift {
+                        just_entered_rift = false;
+                    }
                     if game_state.game_timer_is_paused.changed() && current_rift.is_none() {
                         current_rift = check_current_rift(
                             game_state.chapter.current,
@@ -108,12 +112,14 @@ async fn main() {
 
                     if reset(&game_state, &settings) {
                         asr::timer::reset();
+                        last_split_time = 0.;
                     }
 
                     // the time piece count doesn't always count up in sync with the IGT updating
                     // so make sure that the next split happens when the timer updates, and not a frame early
                     if !should_split {
-                        should_split = trigger_split(&game_state, &settings);
+                        should_split =
+                            trigger_split(&game_state, &settings, current_rift, last_split_time);
                     }
 
                     match settings.timer_mode {
@@ -121,6 +127,7 @@ async fn main() {
                             if game_state.game_time.increased() && should_split {
                                 asr::timer::split();
                                 should_split = false;
+                                last_split_time = game_state.game_time.current;
                             }
                         }
                         TimerMode::IL => {
@@ -179,7 +186,12 @@ fn reset(game_state: &GameState, settings: &Settings) -> bool {
     false
 }
 
-fn trigger_split(game_state: &GameState, settings: &Settings) -> bool {
+fn trigger_split(
+    game_state: &GameState,
+    settings: &Settings,
+    current_rift: Option<&str>,
+    last_split_time: f64,
+) -> bool {
     if settings.split_simple_tp {
         if game_state.time_piece_count.current == game_state.time_piece_count.old + 1
             || (game_state.just_got_time_piece.current == 1
@@ -189,20 +201,19 @@ fn trigger_split(game_state: &GameState, settings: &Settings) -> bool {
         }
     }
 
-    //vars.actTimerIsVisible.Current == 1 && vars.actTimerIsVisible.Old == 0 && vars.currentRift == "none" && settings["splits_actEntry"] && !settings["settings_ILMode"]
-    // TODO act entry, needs current rift so it's WIP, that only got achieved with hat kid's position
-    // if settings.split_simple_act_entry
-    //     && game_state.act_timer_is_visible.current == 1
-    //     && game_state.act_timer_is_visible.old == 0
-    //     && settings.timer_mode != TimerMode::IL
-    // {
-    //     return true;
-    // }
+    if settings.split_simple_act_entry
+        && game_state.act_timer_is_visible.current == 1
+        && game_state.act_timer_is_visible.old == 0
+        && current_rift.is_none()
+        && settings.timer_mode != TimerMode::IL
+    {
+        return true;
+    }
 
-    // TODO missing: ellapsed timer since split > 9 to avoid double splits when a TP split triggers,
     if settings.split_simple_dw_bth
         && game_state.chapter.current == 97
         && game_state.chapter.old != 97
+        && game_state.game_time.current - last_split_time > 9.
     {
         return true;
     }
