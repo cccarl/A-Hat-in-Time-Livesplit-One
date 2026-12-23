@@ -9,7 +9,7 @@ use asr::{
     print_message,
     settings::Gui,
     time::Duration,
-    timer::{pause_game_time, set_game_time},
+    timer::{pause_game_time, set_game_time, set_variable},
 };
 
 use crate::{
@@ -35,12 +35,15 @@ async fn main() {
                 process_found
             }
             None => {
+                print_message("Failed to connect to HatinTimeGame. Retrying...");
                 next_tick().await;
                 continue;
             }
         };
 
         let mut should_split = false;
+        let mut just_entered_rift = false;
+        let mut current_rift: Option<&str> = None;
 
         process
             .until_closes(async {
@@ -53,6 +56,41 @@ async fn main() {
                 loop {
                     settings.update();
                     game_state.update(&process);
+
+                    // actions taken when timer unpauses
+                    if game_state.game_timer_is_paused.current == 0
+                        && game_state.game_timer_is_paused.old == 1
+                    {
+                        //vars.splitInLoadScreen = false;
+                        //vars.posSplitKey = 0f;
+                        current_rift = if back_to_hub_check(
+                            game_state.chapter.current,
+                            game_state.hat_kid_pos.current.x,
+                            game_state.hat_kid_pos.current.y,
+                            game_state.hat_kid_pos.current.z,
+                        ) {
+                            None
+                        } else {
+                            current_rift
+                        };
+                    }
+                    if game_state.timer_state.current == 0 {
+                        current_rift = None;
+                    }
+                    if game_state.game_timer_is_paused.changed() && current_rift.is_none() {
+                        current_rift = check_current_rift(
+                            game_state.chapter.current,
+                            game_state.hat_kid_pos.current.x,
+                            game_state.hat_kid_pos.current.y,
+                            game_state.hat_kid_pos.current.z,
+                        );
+                        if let Some(rift_name) = current_rift {
+                            just_entered_rift = true;
+                            set_variable("Rift", rift_name);
+                        } else {
+                            set_variable("Rift", "-");
+                        }
+                    }
 
                     pause_game_time();
                     match settings.timer_mode {
@@ -185,6 +223,171 @@ fn trigger_split(game_state: &GameState, settings: &Settings) -> bool {
         && game_state.checkpoint.increased()
         && game_state.checkpoint.current != 0
     {
+        return true;
+    }
+
+    false
+}
+
+/// returns the current rift based on hat kid's position, it's using either the rift orb to enter them or hat kid's position at the start of them
+fn check_current_rift(chapter: i32, x: f32, y: f32, z: f32) -> Option<&'static str> {
+    // purple rifts
+    if chapter == 1
+        && ((x > 4070. && x < 4250. && y > -5550. && y < -5350. && z > -900. && z < -700.)
+            || (x > 13200. && x < 13250. && y > -120. && y < -80. && z > -250.))
+    {
+        return Some("splits_detailed_riftpurple_moc");
+    } else if chapter == 2
+        && ((x > 8350. && x < 8500. && y > -2250. && y < -2100. && z > 2700. && z < 2870.)
+            || (x > 7750. && x < 7800. && y > -10500. && y < -10400. && z > 1000.))
+    {
+        return Some("splits_detailed_riftpurple_dbs");
+    } else if chapter == 3
+        && ((x > 13100. && x < 13300. && y > 25150. && y < 25350. && z > 2300. && z < 2500.)
+            || (x > 6100. && x < 6150. && y > 32400. && y < 32500. && z > 550.))
+    {
+        return Some("splits_detailed_riftpurple_sleepy");
+    } else if chapter == 4
+        && ((x > 16700. && x < 16850. && y > 28750. && y < 28900. && z > -5100. && z < -4800.)
+            || (x > -11700. && x < -11600. && y > -11700. && y < -11600. && z > -4000.))
+    {
+        return Some("splits_detailed_riftpurple_alpine");
+    } else if chapter == 6
+        && ((x > 1860. && x < 3000. && y > 6400. && y < 6550. && z > 4000. && z < 4200.)
+            || (x > -15700. && x < -15600. && y > 870. && y < 910. && z > 3200.))
+    {
+        return Some("splits_detailed_riftpurple_deepSea");
+    } else if chapter == 7
+        && ((x > 750. && x < 900. && y > 1200. && y < 1350. && z > 1250. && z < 1450.)
+            || (x > -400. && x < -300. && y > -8400. && y < -8300. && z > 1000.))
+    {
+        return Some("splits_detailed_riftpurple_rumbi");
+    } else if (x > -4220. && x < -4120. && y > -800. && y < -710. && z > 1300. && z < 1500.)
+        || (x > 13100. && x < 13200. && y > -250. && y < -200. && z > 2650.)
+    {
+        return Some("splits_detailed_riftpurple_tour");
+    }
+    // blue rifts
+    else if chapter == 1
+        && ((x > -200. && x < -150. && y > -410. && y < -360. && z > 60. && z < 120.)
+            || (x > 640. && x < 850. && y > 4000. && y < 4140. && z > 760. && z < 960.))
+    {
+        return Some("splits_detailed_riftblue_sewers");
+    } else if chapter == 1
+        && ((x > -200. && x < -150. && y > -150. && y < -120. && z > 60. && z < 120.)
+            || (x > -3150. && x < -3030. && y > -2480. && y < -2360. && z > 400. && z < 600.))
+    {
+        return Some("splits_detailed_riftblue_bazaar");
+    } else if chapter == 2
+        && ((x > -2710. && x < -2500. && y > 1020. && y < 1230. && z > 10. && z < 100.)
+            || (x > -53920. && x < -53810. && y > -9260. && y < -9150. && z > 100. && z < 290.))
+    {
+        return Some("splits_detailed_riftblue_owlExpress");
+    } else if chapter == 2
+        && ((x > 2600. && x < 2850. && y > 850. && y < 1100. && z > 0. && z < 100.)
+            || (x > -3950. && x < -3830. && y > -100. && y < 0. && z > 390. && z < 570.))
+    {
+        return Some("splits_detailed_riftblue_moon");
+    } else if chapter == 3
+        && ((x > -2800. && x < -2400. && y > -1800. && y < -1450. && z > 60. && z < 120.)
+            || (x > 1190. && x < 1290. && y > 26250. && y < 26350. && z > 3450. && z < 3630.))
+    {
+        return Some("splits_detailed_riftblue_village");
+    } else if chapter == 3
+        && ((x > 1780. && x < 2000. && y > -11384. && y < -9350. && z > 60. && z < 120.)
+            || (x > -130. && x < -20. && y > 7250. && y < 7360. && z > 500. && z < 640.))
+    {
+        return Some("splits_detailed_riftblue_pipe");
+    } else if chapter == 4
+        && ((x > 7600. && x < 7900. && y > 1100. && y < 1400. && z > -500. && z < -100.)
+            || (x > 6330. && x < 6450. && y > 72060. && y < 72180. && z > 5150. && z < 5300.))
+    {
+        return Some("splits_detailed_riftblue_twilight");
+    } else if chapter == 4
+        && ((x > 5700. && x < 6000. && y > 3100. && y < 3400. && z > -500. && z < -100.)
+            || (x > 56380. && x < 56500. && y > 6740. && y < 6840. && z > -1690. && z < -1500.))
+    {
+        return Some("splits_detailed_riftblue_curly");
+    } else if chapter == 6
+        && ((x > 3700. && x < 3950. && y > 4300. && y < 4550. && z > 1200. && z < 1400.)
+            || (x > -950. && x < -840. && y > -1410. && y < -1310. && z > 7690. && z < 7850.))
+    {
+        return Some("splits_detailed_riftblue_balcony");
+    } else if (x > -1180. && x < -920. && y > 4050. && y < 4350. && z > 200. && z < 300.)
+        || (x > -3940. && x < -3840. && y > -80. && y < 20. && z > -520. && z < -350.)
+    {
+        return Some("splits_detailed_riftblue_lab");
+    } else if (x > 7250. && x < 7550. && y > 100. && y < 400. && z > -500. && z < -400.)
+        || (x > 3100. && x < 3220. && y > -2400. && y < -2270. && z > 130. && z < 310.)
+    {
+        return Some("splits_detailed_riftblue_gallery");
+    }
+
+    None
+}
+
+/// Checks if Hat Kid was moved to the hub.
+fn back_to_hub_check(chapter: i32, x: f32, y: f32, z: f32) -> bool {
+    if x > -690. && x < -660. && y > 1525. && y < 1555. && z > 225. && z < 260. {
+        return true;
+    }
+
+    if chapter == 1 && x > 195. && x < 425. && y > 0. && y < 200. {
+        return true;
+    }
+
+    if chapter == 2 && x > 2345. && x < 2555. && y > 110. && y < 320. && z > 0. && z < 200. {
+        return true;
+    }
+
+    // Older patches.
+    if chapter == 2 && x > 2300. && x < 2550. && y > -160. && y < 60. && z > 0. && z < 200. {
+        return true;
+    }
+
+    if chapter == 3 && x > -2120. && x < -1910. && y > -2010. && y < -1800. && z > 0. && z < 150. {
+        return true;
+    }
+
+    if chapter == 4 && x > -690. && x < -480. && y > -4065. && y < -3855. && z > -325. && z < -240.
+    {
+        return true;
+    }
+
+    if chapter == 5 && x > -1365. && x < -1155. && y > -125. && y < 85. && z > 280. && z < 350. {
+        return true;
+    }
+
+    if chapter == 6
+        && x > 19365.
+        && x < 21375.
+        && y > -24840.
+        && y < -22830.
+        && z > 1200.
+        && z < 1400.
+    {
+        return true;
+    }
+
+    if chapter == 7
+        && x > 25260.
+        && x < 27270.
+        && y > -24015.
+        && y < -22005.
+        && z > 1190.
+        && z < 1500.
+    {
+        return true;
+    }
+
+    // Death Wish.
+    if chapter == 97 && x > -2410. && x < -2200. && y > -2185. && y < -1975. && z > -65. && z < 200.
+    {
+        return true;
+    }
+
+    // Mod levels.
+    if chapter == 99 && x > 1500. && x < 1710. && y > 1525. && y < 1735. && z > 400. && z < 500. {
         return true;
     }
 

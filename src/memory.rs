@@ -34,6 +34,8 @@ pub struct GameState {
     pub act: Pair<i32>,
     pub checkpoint: Pair<i32>,
     pub yarn: Pair<i32>,
+
+    pub hat_kid_pos: Pair<Vec3>,
 }
 
 #[derive(Default)]
@@ -55,6 +57,8 @@ struct GameWatchers {
     act: Watcher<i32>,
     checkpoint: Watcher<i32>,
     yarn: Watcher<i32>,
+
+    hat_kid_pos: Watcher<Vec3>,
 }
 
 impl GameState {
@@ -161,7 +165,7 @@ impl GameState {
             set_variable_int("Time Piece Count", self.time_piece_count.current);
         }
 
-        if let Some(save_data_address) = self.sig_scan_addresses.save_data {
+        if let Some(save_data_address) = self.sig_scan_addresses.save_data_base {
             let chapter: Option<i32> = process
                 .read_pointer_path(save_data_address, Bit64, &[0, 0x68, 0x108])
                 .ok();
@@ -194,6 +198,51 @@ impl GameState {
                 set_variable_int("Yarn", pair.current);
             }
         }
+
+        if let Some(actors_address) = self.sig_scan_addresses.actors_base
+            && let Some(hat_kid_pos_offset) = self.sig_scan_addresses.hat_kid_pos_offset_add
+        {
+            let hat_kid_offset_res = process.read::<i32>(hat_kid_pos_offset);
+
+            if let Ok(hat_kid_offset) = hat_kid_offset_res {
+                let x: Option<f32> = process
+                    .read_pointer_path(
+                        actors_address,
+                        Bit64,
+                        &[0, 0x6DC, 0x00, 0x68, hat_kid_offset as u64, 0x80],
+                    )
+                    .ok();
+                let y: Option<f32> = process
+                    .read_pointer_path(
+                        actors_address,
+                        Bit64,
+                        &[0, 0x6DC, 0x00, 0x68, hat_kid_offset as u64, 0x84],
+                    )
+                    .ok();
+                let z: Option<f32> = process
+                    .read_pointer_path(
+                        actors_address,
+                        Bit64,
+                        &[0, 0x6DC, 0x00, 0x68, hat_kid_offset as u64, 0x88],
+                    )
+                    .ok();
+
+                // only update if the 3 reads worked
+                if let Some(x) = x
+                    && let Some(y) = y
+                    && let Some(z) = z
+                {
+                    self.hat_kid_pos =
+                        *self
+                            .game_watchers
+                            .hat_kid_pos
+                            .update_infallible(Vec3 { x, y, z });
+                    set_variable_float("X", x);
+                    set_variable_float("Y", y);
+                    set_variable_float("Z", z);
+                }
+            }
+        }
     }
 }
 
@@ -216,11 +265,20 @@ struct TimerDataStruct {
     time_piece_count: i32,
 }
 
+#[derive(Default, Copy, Clone)]
+pub struct Vec3 {
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+}
+
 #[derive(Default)]
 struct SigScanAddresses {
     timr: Address,
     // may not always work
-    save_data: Option<Address>,
+    save_data_base: Option<Address>,
+    actors_base: Option<Address>,
+    hat_kid_pos_offset_add: Option<Address>,
 }
 
 impl SigScanAddresses {
@@ -245,6 +303,7 @@ impl SigScanAddresses {
                 "?? ?? ?? ??",             // timePieceCount
                 "45 4E 44 20"              // END
             )),
+            0,
         );
         next_tick().await;
 
@@ -256,10 +315,37 @@ impl SigScanAddresses {
         );
 
         next_tick().await;
+        if save_data_base.is_some() {
+            print_message("Found save data address!");
+        }
+
+        let actors_base = Self::scan_rel(
+            process,
+            Signature::<17>::new("48 8B 05 ?? ?? ?? ?? 81 88 ?? ?? ?? ?? 00 00 80 00"),
+            3,
+        );
+
+        next_tick().await;
+        if actors_base.is_some() {
+            print_message("Found actors adress!");
+        }
+
+        let hat_kid_pos_offset = Self::scan_direct(
+            process,
+            Signature::<14>::new("48 8B 81 ?? ?? ?? ?? 4C 8D 80 ?? ?? ?? ??"),
+            3,
+        );
+
+        next_tick().await;
+        if hat_kid_pos_offset.is_some() {
+            print_message("Found hat kid pos offset address!");
+        }
 
         Some(Self {
             timr: timr?,
-            save_data: save_data_base,
+            save_data_base,
+            actors_base,
+            hat_kid_pos_offset_add: hat_kid_pos_offset,
         })
     }
 
@@ -294,7 +380,11 @@ impl SigScanAddresses {
     }
 
     /// Scans memory pages to find the signature and returns the found address.
-    fn scan_direct<const N: usize>(process: &Process, signature: Signature<N>) -> Option<Address> {
+    fn scan_direct<const N: usize>(
+        process: &Process,
+        signature: Signature<N>,
+        displacement_offset: u64,
+    ) -> Option<Address> {
         let module_match = process
             .get_module_range(PROCESS_NAME)
             .ok()
@@ -309,6 +399,6 @@ impl SigScanAddresses {
             })
         })?;
 
-        Some(instruction)
+        Some(instruction.add(displacement_offset))
     }
 }
