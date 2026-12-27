@@ -1,6 +1,12 @@
-use asr::settings::{Gui, gui::Title};
+use asr::{
+    settings::{Gui, Map, gui::Title},
+    string::ArrayString,
+};
 
 use crate::TimeRift;
+use core::fmt::Write;
+
+const STRING_SIZE: usize = 64;
 
 #[derive(Gui, Copy, Clone, Default, PartialEq, core::cmp::Eq)]
 pub enum TimerMode {
@@ -812,6 +818,36 @@ pub struct Settings {
 }
 
 impl Settings {
+    pub fn build_tp_key(&self, chapter: i32, act: i32) -> ArrayString<STRING_SIZE> {
+        let mut key = ArrayString::new();
+        let _ = write!(&mut key, "splits_detailed_tp_{chapter}_{act}");
+        key
+    }
+    pub fn build_tp_key_cp(&self, chapter: i32, act: i32, cp: i32) -> ArrayString<STRING_SIZE> {
+        let mut key = ArrayString::new();
+        let _ = write!(&mut key, "splits_detailed_tp_{chapter}_{act}_{cp}");
+        key
+    }
+    pub fn build_cp_key(&self, chapter: i32, act: i32, cp: i32) -> ArrayString<STRING_SIZE> {
+        let mut key = ArrayString::new();
+        let _ = write!(&mut key, "splits_detailed_cp_{chapter}_{act}_{cp}");
+        key
+    }
+    pub fn build_pos_key(&self, chapter: i32, act: i32) -> ArrayString<STRING_SIZE> {
+        let mut key = ArrayString::new();
+        let _ = write!(&mut key, "splits_detailed_pos_{chapter}_{act}");
+        key
+    }
+
+    pub fn setting_enabled(&self, key: &str) -> bool {
+        let settings_map = Map::load();
+
+        settings_map
+            .get(key)
+            .and_then(|value| value.get_bool())
+            .unwrap_or(false)
+    }
+
     pub fn check_rift_entry_setting(&self, rift: &TimeRift) -> bool {
         match rift {
             TimeRift::PurpleMafiaOfCooks => self.tr_purple_mafia_of_cooks_entry,

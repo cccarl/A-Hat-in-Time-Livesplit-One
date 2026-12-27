@@ -44,6 +44,16 @@ enum TimeRift {
     BlueGallery,
 }
 
+enum VolumeKey {
+    Birdhouse,
+    LavaCake,
+    Windmill,
+    TwilightBell,
+    IllnessBirdhouse,
+    IllnessWindmill,
+    Slap,
+}
+
 async fn main() {
     let mut settings = Settings::register();
     asr::print_message("Boop!");
@@ -76,6 +86,7 @@ async fn main() {
                 let mut current_rift: Option<TimeRift> = None;
                 let mut last_split_time: f64 = 0.;
                 let mut previous_chapter = 0;
+                let mut current_volume_split_key: Option<VolumeKey> = None;
 
                 loop {
                     settings.update();
@@ -123,6 +134,16 @@ async fn main() {
                         previous_chapter = game_state.chapter.old;
                     }
 
+                    current_volume_split_key = trigger_pos_volume_key(
+                        game_state.chapter.current,
+                        game_state.hat_kid_pos.current.x,
+                        game_state.hat_kid_pos.current.y,
+                        game_state.hat_kid_pos.current.z,
+                    );
+                    if game_state.game_timer_is_paused.current == 1 {
+                        current_volume_split_key = None;
+                    }
+
                     // livesplit controls section (start/split/reset/set igt)
                     pause_game_time();
                     match settings.timer_mode {
@@ -153,6 +174,7 @@ async fn main() {
                             just_entered_rift,
                             last_split_time,
                             previous_chapter,
+                            current_volume_split_key,
                         );
                     }
 
@@ -227,6 +249,7 @@ fn trigger_split(
     just_entered_rift: bool,
     last_split_time: f64,
     previous_chapter: i32,
+    current_volume_split_key: Option<VolumeKey>,
 ) -> bool {
     let s_since_last_split = game_state.game_time.current - last_split_time;
 
@@ -306,7 +329,54 @@ fn trigger_split(
                 return true;
             }
         }
-        None => todo!(),
+        None => {
+            // time piece
+            if game_state.time_piece_count.changed() || game_state.just_got_time_piece.changed() {
+                let chapter_act_tp_setting =
+                    settings.build_tp_key(game_state.chapter.current, game_state.act.current);
+                let chapter_act_tp_cp_setting = settings.build_tp_key_cp(
+                    game_state.chapter.current,
+                    game_state.act.current,
+                    game_state.checkpoint.current,
+                );
+                if ((game_state.time_piece_count.current == game_state.time_piece_count.old + 1)
+                    || (game_state.time_piece_count.current == 1
+                        && game_state.time_piece_count.old == 0))
+                    && (settings.setting_enabled(&chapter_act_tp_setting)
+                        || settings.setting_enabled(&chapter_act_tp_cp_setting))
+                {
+                    return true;
+                }
+            }
+
+            // checkpoint
+            if game_state.checkpoint.changed() {
+                let chapter_act_cp_setting = settings.build_cp_key(
+                    game_state.chapter.current,
+                    game_state.act.current,
+                    game_state.checkpoint.current,
+                );
+                if settings.setting_enabled(&chapter_act_cp_setting) {
+                    return true;
+                }
+            }
+
+            // position split
+            if let Some(volume_key) = current_volume_split_key {
+                let setting_vol_key =
+                    settings.build_pos_key(game_state.chapter.current, game_state.act.current);
+                if settings.setting_enabled(&setting_vol_key)
+                    && trigger_split_at_pos(
+                        volume_key,
+                        game_state.hat_kid_pos.current.x,
+                        game_state.hat_kid_pos.current.y,
+                        game_state.hat_kid_pos.current.z,
+                    )
+                {
+                    return true;
+                }
+            }
+        }
     }
 
     false
@@ -496,6 +566,119 @@ fn back_to_hub_check(chapter: i32, x: f32, y: f32, z: f32) -> bool {
     // Mod levels.
     if chapter == 99 && x > 1500. && x < 1710. && y > 1525. && y < 1735. && z > 400. && z < 500. {
         return true;
+    }
+
+    false
+}
+
+/// Checks whether Hat Kid touched a position volume that unlocks a later
+/// position split. The caller should remember which key was touched.
+fn trigger_pos_volume_key(chapter: i32, x: f32, y: f32, z: f32) -> Option<VolumeKey> {
+    if chapter == 4
+        && x > -11000.
+        && x < -9000.
+        && y > 32000.
+        && y < 34000.
+        && z > -1000.
+        && z < 500.
+    {
+        return Some(VolumeKey::Birdhouse);
+    }
+
+    if chapter == 4
+        && x > 36500.
+        && x < 38000.
+        && y > -13000.
+        && y < -11000.
+        && z > 4500.
+        && z < 5500.
+    {
+        return Some(VolumeKey::LavaCake);
+    }
+
+    if chapter == 4
+        && x > 47000.
+        && x < 49000.
+        && y > 21000.
+        && y < 22000.
+        && z > 1000.
+        && z < 2500.
+    {
+        return Some(VolumeKey::Windmill);
+    }
+
+    if chapter == 4 && x > 7000. && x < 8500. && y > 43000. && y < 45000. && z > -1000. && z < 1000.
+    {
+        return Some(VolumeKey::TwilightBell);
+    }
+
+    if chapter == 4
+        && x > -15300.
+        && x < -14400.
+        && y > 47750.
+        && y < 49000.
+        && z > -1650.
+        && z < -1300.
+    {
+        return Some(VolumeKey::IllnessBirdhouse);
+    }
+
+    if chapter == 4
+        && x > 41000.
+        && x < 42500.
+        && y > 29000.
+        && y < 30500.
+        && z > 2400.
+        && z < 2800.
+    {
+        return Some(VolumeKey::IllnessWindmill);
+    }
+
+    if chapter == 5 && x > -30000. && x < -28000. {
+        return Some(VolumeKey::Slap);
+    }
+
+    None
+}
+
+/// Checks whether Hat Kid is inside an actual position split volume.
+fn trigger_split_at_pos(volume_key: VolumeKey, x: f32, y: f32, z: f32) -> bool {
+    match volume_key {
+        VolumeKey::Birdhouse => {
+            if x > -24000. && x < -23000. && y > 29000. && y < 30500. && z > 4000. && z < 6000. {
+                return true;
+            }
+        }
+        VolumeKey::LavaCake => {
+            if x > 3000. && x < 30400. && y > -28500. && y < -27353. && z > 3200. && z < 4000. {
+                return true;
+            }
+        }
+        VolumeKey::Windmill => {
+            if x > 71600. && x < 72300. && y > 21500. && y < 22700. && z > 1500. && z < 2100. {
+                return true;
+            }
+        }
+        VolumeKey::TwilightBell => {
+            if x > 4600. && x < 8700. && y > 69000. && y < 70000. && z > 4000. && z < 5400. {
+                return true;
+            }
+        }
+        VolumeKey::IllnessBirdhouse => {
+            if z > -9680. && z < -9680. {
+                return true;
+            }
+        }
+        VolumeKey::IllnessWindmill => {
+            if z > -4230. && z < -4230. {
+                return true;
+            }
+        }
+        VolumeKey::Slap => {
+            if x > -38300. && x < -38190. {
+                return true;
+            }
+        }
     }
 
     false
