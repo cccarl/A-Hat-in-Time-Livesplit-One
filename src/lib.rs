@@ -22,6 +22,28 @@ asr::panic_handler!();
 
 const PROCESS_NAME: &str = "HatinTimeGame.exe";
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TimeRift {
+    PurpleMafiaOfCooks,
+    PurpleDeadBirdStudio,
+    PurpleSleepySubcon,
+    PurpleAlpineSkyline,
+    PurpleDeepSea,
+    PurpleRumbiFactory,
+    PurpleTour,
+    BlueSewers,
+    BlueBazaar,
+    BlueOwlExpress,
+    BlueMoon,
+    BlueVillage,
+    BluePipe,
+    BlueTwilightBell,
+    BlueCurlyTailTrail,
+    BlueBalcony,
+    BlueLab,
+    BlueGallery,
+}
+
 async fn main() {
     let mut settings = Settings::register();
     asr::print_message("Boop!");
@@ -35,16 +57,10 @@ async fn main() {
                 process_found
             }
             None => {
-                print_message("Failed to connect to HatinTimeGame. Retrying...");
                 next_tick().await;
                 continue;
             }
         };
-
-        let mut should_split = false;
-        let mut just_entered_rift = false;
-        let mut current_rift: Option<&str> = None;
-        let mut last_split_time: f64 = 0.;
 
         process
             .until_closes(async {
@@ -54,6 +70,13 @@ async fn main() {
                 };
 
                 print_message("Finished init! Entering main loop");
+
+                let mut should_split = false;
+                let mut just_entered_rift = false;
+                let mut current_rift: Option<TimeRift> = None;
+                let mut last_split_time: f64 = 0.;
+                let mut previous_chapter = 0;
+
                 loop {
                     settings.update();
                     game_state.update(&process);
@@ -90,12 +113,17 @@ async fn main() {
                         );
                         if let Some(rift_name) = current_rift {
                             just_entered_rift = true;
-                            set_variable("Rift", rift_name);
+                            set_variable("Rift", time_rift_name(rift_name));
                         } else {
                             set_variable("Rift", "-");
                         }
                     }
 
+                    if game_state.chapter.changed() {
+                        previous_chapter = game_state.chapter.old;
+                    }
+
+                    // livesplit controls section (start/split/reset/set igt)
                     pause_game_time();
                     match settings.timer_mode {
                         TimerMode::FullGame => {
@@ -118,8 +146,13 @@ async fn main() {
                     // the time piece count doesn't always count up in sync with the IGT updating
                     // so make sure that the next split happens when the timer updates, and not a frame early
                     if !should_split {
-                        should_split =
-                            trigger_split(&game_state, &settings, current_rift, last_split_time);
+                        should_split = trigger_split(
+                            &game_state,
+                            &settings,
+                            current_rift,
+                            last_split_time,
+                            previous_chapter,
+                        );
                     }
 
                     match settings.timer_mode {
@@ -189,9 +222,11 @@ fn reset(game_state: &GameState, settings: &Settings) -> bool {
 fn trigger_split(
     game_state: &GameState,
     settings: &Settings,
-    current_rift: Option<&str>,
+    current_rift: Option<TimeRift>,
     last_split_time: f64,
+    previous_chapter: i32,
 ) -> bool {
+    // simple splits
     if settings.split_simple_tp {
         if game_state.time_piece_count.current == game_state.time_piece_count.old + 1
             || (game_state.just_got_time_piece.current == 1
@@ -217,11 +252,12 @@ fn trigger_split(
     {
         return true;
     }
-    // TODO save last chapter that was entered, that way the condition "vars.lastChapter == 5" can be added for better consistency
+
     if settings.split_simple_std
         && game_state.just_got_time_piece.current == 1
         && game_state.just_got_time_piece.old == 0
         && game_state.chapter.current == 3
+        && previous_chapter == 5
     {
         return true;
     }
@@ -237,101 +273,131 @@ fn trigger_split(
         return true;
     }
 
+    // detailed splits
+    match current_rift {
+        Some(rift) => todo!(),
+        None => todo!(),
+    }
+
     false
 }
 
-/// returns the current rift based on hat kid's position, it's using either the rift orb to enter them or hat kid's position at the start of them
-fn check_current_rift(chapter: i32, x: f32, y: f32, z: f32) -> Option<&'static str> {
+fn time_rift_name(rift: TimeRift) -> &'static str {
+    match rift {
+        TimeRift::PurpleMafiaOfCooks => "Purple - Mafia of Cooks",
+        TimeRift::PurpleDeadBirdStudio => "Purple - Dead Bird Studio",
+        TimeRift::PurpleSleepySubcon => "Purple - Sleepy Subcon",
+        TimeRift::PurpleAlpineSkyline => "Purple - Alpine Skyline",
+        TimeRift::PurpleDeepSea => "Purple - Deep Sea",
+        TimeRift::PurpleRumbiFactory => "Purple - Rumbi Factory",
+        TimeRift::PurpleTour => "Purple - Tour",
+        TimeRift::BlueSewers => "Blue - Sewers",
+        TimeRift::BlueBazaar => "Blue - Bazaar",
+        TimeRift::BlueOwlExpress => "Blue - Owl Express",
+        TimeRift::BlueMoon => "Blue - Moon",
+        TimeRift::BlueVillage => "Blue - Village",
+        TimeRift::BluePipe => "Blue - Pipe",
+        TimeRift::BlueTwilightBell => "Blue - Twilight Bell",
+        TimeRift::BlueCurlyTailTrail => "Blue - Curly Tail Trail",
+        TimeRift::BlueBalcony => "Blue - Balcony",
+        TimeRift::BlueLab => "Blue - Lab",
+        TimeRift::BlueGallery => "Blue - Gallery",
+    }
+}
+
+/// Returns the current rift based on Hat Kid's position. It uses either the
+/// rift orb or Hat Kid's position at the start of the rift.
+fn check_current_rift(chapter: i32, x: f32, y: f32, z: f32) -> Option<TimeRift> {
     // purple rifts
     if chapter == 1
         && ((x > 4070. && x < 4250. && y > -5550. && y < -5350. && z > -900. && z < -700.)
             || (x > 13200. && x < 13250. && y > -120. && y < -80. && z > -250.))
     {
-        return Some("splits_detailed_riftpurple_moc");
+        return Some(TimeRift::PurpleMafiaOfCooks);
     } else if chapter == 2
         && ((x > 8350. && x < 8500. && y > -2250. && y < -2100. && z > 2700. && z < 2870.)
             || (x > 7750. && x < 7800. && y > -10500. && y < -10400. && z > 1000.))
     {
-        return Some("splits_detailed_riftpurple_dbs");
+        return Some(TimeRift::PurpleDeadBirdStudio);
     } else if chapter == 3
         && ((x > 13100. && x < 13300. && y > 25150. && y < 25350. && z > 2300. && z < 2500.)
             || (x > 6100. && x < 6150. && y > 32400. && y < 32500. && z > 550.))
     {
-        return Some("splits_detailed_riftpurple_sleepy");
+        return Some(TimeRift::PurpleSleepySubcon);
     } else if chapter == 4
         && ((x > 16700. && x < 16850. && y > 28750. && y < 28900. && z > -5100. && z < -4800.)
             || (x > -11700. && x < -11600. && y > -11700. && y < -11600. && z > -4000.))
     {
-        return Some("splits_detailed_riftpurple_alpine");
+        return Some(TimeRift::PurpleAlpineSkyline);
     } else if chapter == 6
         && ((x > 1860. && x < 3000. && y > 6400. && y < 6550. && z > 4000. && z < 4200.)
             || (x > -15700. && x < -15600. && y > 870. && y < 910. && z > 3200.))
     {
-        return Some("splits_detailed_riftpurple_deepSea");
+        return Some(TimeRift::PurpleDeepSea);
     } else if chapter == 7
         && ((x > 750. && x < 900. && y > 1200. && y < 1350. && z > 1250. && z < 1450.)
             || (x > -400. && x < -300. && y > -8400. && y < -8300. && z > 1000.))
     {
-        return Some("splits_detailed_riftpurple_rumbi");
+        return Some(TimeRift::PurpleRumbiFactory);
     } else if (x > -4220. && x < -4120. && y > -800. && y < -710. && z > 1300. && z < 1500.)
         || (x > 13100. && x < 13200. && y > -250. && y < -200. && z > 2650.)
     {
-        return Some("splits_detailed_riftpurple_tour");
+        return Some(TimeRift::PurpleTour);
     }
     // blue rifts
     else if chapter == 1
         && ((x > -200. && x < -150. && y > -410. && y < -360. && z > 60. && z < 120.)
             || (x > 640. && x < 850. && y > 4000. && y < 4140. && z > 760. && z < 960.))
     {
-        return Some("splits_detailed_riftblue_sewers");
+        return Some(TimeRift::BlueSewers);
     } else if chapter == 1
         && ((x > -200. && x < -150. && y > -150. && y < -120. && z > 60. && z < 120.)
             || (x > -3150. && x < -3030. && y > -2480. && y < -2360. && z > 400. && z < 600.))
     {
-        return Some("splits_detailed_riftblue_bazaar");
+        return Some(TimeRift::BlueBazaar);
     } else if chapter == 2
         && ((x > -2710. && x < -2500. && y > 1020. && y < 1230. && z > 10. && z < 100.)
             || (x > -53920. && x < -53810. && y > -9260. && y < -9150. && z > 100. && z < 290.))
     {
-        return Some("splits_detailed_riftblue_owlExpress");
+        return Some(TimeRift::BlueOwlExpress);
     } else if chapter == 2
         && ((x > 2600. && x < 2850. && y > 850. && y < 1100. && z > 0. && z < 100.)
             || (x > -3950. && x < -3830. && y > -100. && y < 0. && z > 390. && z < 570.))
     {
-        return Some("splits_detailed_riftblue_moon");
+        return Some(TimeRift::BlueMoon);
     } else if chapter == 3
         && ((x > -2800. && x < -2400. && y > -1800. && y < -1450. && z > 60. && z < 120.)
             || (x > 1190. && x < 1290. && y > 26250. && y < 26350. && z > 3450. && z < 3630.))
     {
-        return Some("splits_detailed_riftblue_village");
+        return Some(TimeRift::BlueVillage);
     } else if chapter == 3
         && ((x > 1780. && x < 2000. && y > -11384. && y < -9350. && z > 60. && z < 120.)
             || (x > -130. && x < -20. && y > 7250. && y < 7360. && z > 500. && z < 640.))
     {
-        return Some("splits_detailed_riftblue_pipe");
+        return Some(TimeRift::BluePipe);
     } else if chapter == 4
         && ((x > 7600. && x < 7900. && y > 1100. && y < 1400. && z > -500. && z < -100.)
             || (x > 6330. && x < 6450. && y > 72060. && y < 72180. && z > 5150. && z < 5300.))
     {
-        return Some("splits_detailed_riftblue_twilight");
+        return Some(TimeRift::BlueTwilightBell);
     } else if chapter == 4
         && ((x > 5700. && x < 6000. && y > 3100. && y < 3400. && z > -500. && z < -100.)
             || (x > 56380. && x < 56500. && y > 6740. && y < 6840. && z > -1690. && z < -1500.))
     {
-        return Some("splits_detailed_riftblue_curly");
+        return Some(TimeRift::BlueCurlyTailTrail);
     } else if chapter == 6
         && ((x > 3700. && x < 3950. && y > 4300. && y < 4550. && z > 1200. && z < 1400.)
             || (x > -950. && x < -840. && y > -1410. && y < -1310. && z > 7690. && z < 7850.))
     {
-        return Some("splits_detailed_riftblue_balcony");
+        return Some(TimeRift::BlueBalcony);
     } else if (x > -1180. && x < -920. && y > 4050. && y < 4350. && z > 200. && z < 300.)
         || (x > -3940. && x < -3840. && y > -80. && y < 20. && z > -520. && z < -350.)
     {
-        return Some("splits_detailed_riftblue_lab");
+        return Some(TimeRift::BlueLab);
     } else if (x > 7250. && x < 7550. && y > 100. && y < 400. && z > -500. && z < -400.)
         || (x > 3100. && x < 3220. && y > -2400. && y < -2270. && z > 130. && z < 310.)
     {
-        return Some("splits_detailed_riftblue_gallery");
+        return Some(TimeRift::BlueGallery);
     }
 
     None
