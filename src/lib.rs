@@ -150,6 +150,7 @@ async fn main() {
                             &game_state,
                             &settings,
                             current_rift,
+                            just_entered_rift,
                             last_split_time,
                             previous_chapter,
                         );
@@ -223,9 +224,12 @@ fn trigger_split(
     game_state: &GameState,
     settings: &Settings,
     current_rift: Option<TimeRift>,
+    just_entered_rift: bool,
     last_split_time: f64,
     previous_chapter: i32,
 ) -> bool {
+    let s_since_last_split = game_state.game_time.current - last_split_time;
+
     // simple splits
     if settings.split_simple_tp {
         if game_state.time_piece_count.current == game_state.time_piece_count.old + 1
@@ -248,7 +252,7 @@ fn trigger_split(
     if settings.split_simple_dw_bth
         && game_state.chapter.current == 97
         && game_state.chapter.old != 97
-        && game_state.game_time.current - last_split_time > 9.
+        && s_since_last_split > 9.
     {
         return true;
     }
@@ -275,7 +279,33 @@ fn trigger_split(
 
     // detailed splits
     match current_rift {
-        Some(rift) => todo!(),
+        Some(rift) => {
+            // time piece
+            if (game_state.time_piece_count.current == game_state.time_piece_count.old + 1
+                && settings.check_rift_time_piece_setting(&rift)
+                || game_state.just_got_time_piece.current == 1)
+                && game_state.just_got_time_piece.old == 0
+            {
+                return true;
+            }
+
+            // checkpoint
+            if game_state.checkpoint.increased()
+                && game_state.checkpoint.current != 0
+                && settings.check_rift_checkpoint_setting(&rift)
+            {
+                return true;
+            }
+
+            // entry
+            if settings.timer_mode == TimerMode::FullGame
+                && just_entered_rift
+                && settings.check_rift_entry_setting(&rift)
+                && s_since_last_split > 2.
+            {
+                return true;
+            }
+        }
         None => todo!(),
     }
 

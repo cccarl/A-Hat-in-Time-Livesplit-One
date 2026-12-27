@@ -1,5 +1,7 @@
 use asr::settings::{Gui, gui::Title};
 
+use crate::TimeRift;
+
 #[derive(Gui, Copy, Clone, Default, PartialEq, core::cmp::Eq)]
 pub enum TimerMode {
     /// Full Game
@@ -552,4 +554,330 @@ pub struct Settings {
     #[default = true]
     /// Time Pieces
     pub splits_detailed_tp_7: bool,
+
+    #[heading_level = 1]
+    /// Time Rifts - Blue
+    _split_detailed_rift_blue: Title,
+
+    #[heading_level = 2]
+    /// Sewers
+    _split_detailed_rift_blue_sewers: Title,
+
+    #[default = false]
+    /// Entry
+    pub tr_blue_sewers_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_sewers_cp: bool,
+
+    #[default = false]
+    /// Time Piece
+    pub tr_blue_sewers_tp: bool,
+
+    #[heading_level = 2]
+    /// Bazaar
+    _split_detailed_rift_blue_bazaar: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_bazaar_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_bazaar_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_bazaar_tp: bool,
+
+    #[heading_level = 2]
+    /// The Owl Express
+    _split_detailed_rift_blue_owl_express: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_owl_express_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_owl_express_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_owl_express_tp: bool,
+
+    #[heading_level = 2]
+    /// The Moon
+    _split_detailed_rift_blue_moon: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_moon_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_moon_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_moon_tp: bool,
+
+    #[heading_level = 2]
+    /// Village
+    _split_detailed_rift_blue_village: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_village_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_village_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_village_tp: bool,
+
+    #[heading_level = 2]
+    /// Pipe
+    _split_detailed_rift_blue_pipe: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_pipe_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_pipe_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_pipe_tp: bool,
+
+    #[heading_level = 2]
+    /// Twilight Bell
+    _split_detailed_rift_blue_twilight_bell: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_twilight_bell_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_twilight_bell_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_twilight_bell_tp: bool,
+
+    #[heading_level = 2]
+    /// Curly Tail Trail
+    _split_detailed_rift_blue_curly_tail_trail: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_curly_tail_trail_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_curly_tail_trail_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_curly_tail_trail_tp: bool,
+
+    #[heading_level = 2]
+    /// Balcony
+    _split_detailed_rift_blue_balcony: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_balcony_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_balcony_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_balcony_tp: bool,
+
+    #[heading_level = 2]
+    /// The Lab
+    _split_detailed_rift_blue_lab: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_lab_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_lab_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_lab_tp: bool,
+
+    #[heading_level = 2]
+    /// The Gallery
+    _split_detailed_rift_blue_gallery: Title,
+    #[default = false]
+    /// Entry
+    pub tr_blue_gallery_entry: bool,
+
+    #[default = false]
+    /// Room Completed
+    pub tr_blue_gallery_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_blue_gallery_tp: bool,
+
+    #[heading_level = 1]
+    /// Time Rifts - Purple
+    _split_detailed_rift_purple: Title,
+
+    #[heading_level = 2]
+    /// Mafia of Cooks
+    _split_detailed_rift_purple_mafia_of_cooks: Title,
+    #[default = false]
+    /// Entry
+    pub tr_purple_mafia_of_cooks_entry: bool,
+    #[default = false]
+    /// Room Completed
+    pub tr_purple_mafia_of_cooks_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_purple_mafia_of_cooks_tp: bool,
+
+    #[heading_level = 2]
+    /// Dead Bird Studio
+    _split_detailed_rift_purple_dead_bird_studio: Title,
+    #[default = false]
+    /// Entry
+    pub tr_purple_dead_bird_studio_entry: bool,
+    #[default = false]
+    /// Room Completed
+    pub tr_purple_dead_bird_studio_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_purple_dead_bird_studio_tp: bool,
+
+    #[heading_level = 2]
+    /// Sleepy Subcon
+    _split_detailed_rift_purple_sleepy_subcon: Title,
+    #[default = false]
+    /// Entry
+    pub tr_purple_sleepy_subcon_entry: bool,
+    #[default = false]
+    /// Room Completed
+    pub tr_purple_sleepy_subcon_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_purple_sleepy_subcon_tp: bool,
+
+    #[heading_level = 2]
+    /// Alpine Skyline
+    _split_detailed_rift_purple_alpine_skyline: Title,
+    #[default = false]
+    /// Entry
+    pub tr_purple_alpine_skyline_entry: bool,
+    #[default = false]
+    /// Room Completed
+    pub tr_purple_alpine_skyline_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_purple_alpine_skyline_tp: bool,
+
+    #[heading_level = 2]
+    /// Deep Sea
+    _split_detailed_rift_purple_deep_sea: Title,
+    #[default = false]
+    /// Entry
+    pub tr_purple_deep_sea_entry: bool,
+    #[default = false]
+    /// Room Completed
+    pub tr_purple_deep_sea_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_purple_deep_sea_tp: bool,
+
+    #[heading_level = 2]
+    /// Rumbi Factory
+    _split_detailed_rift_purple_rumbi_factory: Title,
+    #[default = false]
+    /// Entry
+    pub tr_purple_rumbi_factory_entry: bool,
+    #[default = false]
+    /// Room Completed
+    pub tr_purple_rumbi_factory_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_purple_rumbi_factory_tp: bool,
+
+    #[heading_level = 2]
+    /// Tour
+    _split_detailed_rift_purple_tour: Title,
+    #[default = false]
+    /// Entry
+    pub tr_purple_tour_entry: bool,
+    #[default = false]
+    /// Room Completed
+    pub tr_purple_tour_cp: bool,
+    #[default = true]
+    /// Time Piece
+    pub tr_purple_tour_tp: bool,
+}
+
+impl Settings {
+    pub fn check_rift_entry_setting(&self, rift: &TimeRift) -> bool {
+        match rift {
+            TimeRift::PurpleMafiaOfCooks => self.tr_purple_mafia_of_cooks_entry,
+            TimeRift::PurpleDeadBirdStudio => self.tr_purple_dead_bird_studio_entry,
+            TimeRift::PurpleSleepySubcon => self.tr_purple_sleepy_subcon_entry,
+            TimeRift::PurpleAlpineSkyline => self.tr_purple_alpine_skyline_entry,
+            TimeRift::PurpleDeepSea => self.tr_purple_deep_sea_entry,
+            TimeRift::PurpleRumbiFactory => self.tr_purple_rumbi_factory_entry,
+            TimeRift::PurpleTour => self.tr_purple_tour_entry,
+            TimeRift::BlueSewers => self.tr_blue_sewers_entry,
+            TimeRift::BlueBazaar => self.tr_blue_bazaar_entry,
+            TimeRift::BlueOwlExpress => self.tr_blue_owl_express_entry,
+            TimeRift::BlueMoon => self.tr_blue_moon_entry,
+            TimeRift::BlueVillage => self.tr_blue_village_entry,
+            TimeRift::BluePipe => self.tr_blue_pipe_entry,
+            TimeRift::BlueTwilightBell => self.tr_blue_twilight_bell_entry,
+            TimeRift::BlueCurlyTailTrail => self.tr_blue_curly_tail_trail_entry,
+            TimeRift::BlueBalcony => self.tr_blue_balcony_entry,
+            TimeRift::BlueLab => self.tr_blue_lab_entry,
+            TimeRift::BlueGallery => self.tr_blue_gallery_entry,
+        }
+    }
+
+    pub fn check_rift_checkpoint_setting(&self, rift: &TimeRift) -> bool {
+        match rift {
+            TimeRift::PurpleMafiaOfCooks => self.tr_purple_mafia_of_cooks_cp,
+            TimeRift::PurpleDeadBirdStudio => self.tr_purple_dead_bird_studio_cp,
+            TimeRift::PurpleSleepySubcon => self.tr_purple_sleepy_subcon_cp,
+            TimeRift::PurpleAlpineSkyline => self.tr_purple_alpine_skyline_cp,
+            TimeRift::PurpleDeepSea => self.tr_purple_deep_sea_cp,
+            TimeRift::PurpleRumbiFactory => self.tr_purple_rumbi_factory_cp,
+            TimeRift::PurpleTour => self.tr_purple_tour_cp,
+            TimeRift::BlueSewers => self.tr_blue_sewers_cp,
+            TimeRift::BlueBazaar => self.tr_blue_bazaar_cp,
+            TimeRift::BlueOwlExpress => self.tr_blue_owl_express_cp,
+            TimeRift::BlueMoon => self.tr_blue_moon_cp,
+            TimeRift::BlueVillage => self.tr_blue_village_cp,
+            TimeRift::BluePipe => self.tr_blue_pipe_cp,
+            TimeRift::BlueTwilightBell => self.tr_blue_twilight_bell_cp,
+            TimeRift::BlueCurlyTailTrail => self.tr_blue_curly_tail_trail_cp,
+            TimeRift::BlueBalcony => self.tr_blue_balcony_cp,
+            TimeRift::BlueLab => self.tr_blue_lab_cp,
+            TimeRift::BlueGallery => self.tr_blue_gallery_cp,
+        }
+    }
+
+    pub fn check_rift_time_piece_setting(&self, rift: &TimeRift) -> bool {
+        match rift {
+            TimeRift::PurpleMafiaOfCooks => self.tr_purple_mafia_of_cooks_tp,
+            TimeRift::PurpleDeadBirdStudio => self.tr_purple_dead_bird_studio_tp,
+            TimeRift::PurpleSleepySubcon => self.tr_purple_sleepy_subcon_tp,
+            TimeRift::PurpleAlpineSkyline => self.tr_purple_alpine_skyline_tp,
+            TimeRift::PurpleDeepSea => self.tr_purple_deep_sea_tp,
+            TimeRift::PurpleRumbiFactory => self.tr_purple_rumbi_factory_tp,
+            TimeRift::PurpleTour => self.tr_purple_tour_tp,
+            TimeRift::BlueSewers => self.tr_blue_sewers_tp,
+            TimeRift::BlueBazaar => self.tr_blue_bazaar_tp,
+            TimeRift::BlueOwlExpress => self.tr_blue_owl_express_tp,
+            TimeRift::BlueMoon => self.tr_blue_moon_tp,
+            TimeRift::BlueVillage => self.tr_blue_village_tp,
+            TimeRift::BluePipe => self.tr_blue_pipe_tp,
+            TimeRift::BlueTwilightBell => self.tr_blue_twilight_bell_tp,
+            TimeRift::BlueCurlyTailTrail => self.tr_blue_curly_tail_trail_tp,
+            TimeRift::BlueBalcony => self.tr_blue_balcony_tp,
+            TimeRift::BlueLab => self.tr_blue_lab_tp,
+            TimeRift::BlueGallery => self.tr_blue_gallery_tp,
+        }
+    }
 }
