@@ -23,7 +23,7 @@ asr::panic_handler!();
 const PROCESS_NAME: &str = "HatinTimeGame.exe";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum TimeRift {
+pub enum TimeRift {
     PurpleMafiaOfCooks,
     PurpleDeadBirdStudio,
     PurpleSleepySubcon,
@@ -86,7 +86,7 @@ async fn main() {
                 let mut current_rift: Option<TimeRift> = None;
                 let mut last_split_time: f64 = 0.;
                 let mut previous_chapter = 0;
-                let mut current_volume_split_key: Option<VolumeKey> = None;
+                let mut current_volume_split_key: Option<VolumeKey>;
 
                 loop {
                     settings.update();
@@ -175,6 +175,7 @@ async fn main() {
                             last_split_time,
                             previous_chapter,
                             current_volume_split_key,
+                            game_state.game_timer_is_paused.changed(),
                         );
                     }
 
@@ -250,6 +251,7 @@ fn trigger_split(
     last_split_time: f64,
     previous_chapter: i32,
     current_volume_split_key: Option<VolumeKey>,
+    igt_was_paused: bool,
 ) -> bool {
     let s_since_last_split = game_state.game_time.current - last_split_time;
 
@@ -376,6 +378,24 @@ fn trigger_split(
                     return true;
                 }
             }
+
+            // position splits when timer is paused / unpaused
+            if igt_was_paused
+                && should_split_at_this_pos_pause(
+                    settings,
+                    game_state.chapter.current,
+                    game_state.hat_kid_pos.current.x,
+                    game_state.hat_kid_pos.current.y,
+                    game_state.hat_kid_pos.current.z,
+                )
+            {
+                return true;
+            }
+
+            // TODO
+            // custom act entry
+            // paused with certain checkpoint
+            //
         }
     }
 
@@ -679,6 +699,86 @@ fn trigger_split_at_pos(volume_key: VolumeKey, x: f32, y: f32, z: f32) -> bool {
                 return true;
             }
         }
+    }
+
+    false
+}
+
+/// Checks if Hat Kid is at a position that triggers a pause-based split.
+/// This function returns true when the timer pauses and Hat Kid is in a specific location:
+/// - Chapter 1-4: Enter Mafia HQ after pausing
+/// - Chapter 2-6: Basement boss entry (Death Wish Any%)
+/// - Chapter 3-2: Inside Well
+/// - Chapter 3-4: QVM inside Manor
+/// - Chapter 4-99: Alpine intro (after zipline screen fades)
+pub fn should_split_at_this_pos_pause(
+    settings: &Settings,
+    chapter: i32,
+    x: f32,
+    y: f32,
+    z: f32,
+) -> bool {
+    // Chapter 1 - Enter Mafia HQ (1-4)
+    if chapter == 1
+        && settings.splits_detailed_cp_1_4_0_pause_pos
+        && x > 3500.
+        && x < 4500.
+        && y > -3500.
+        && y < -3000.
+        && z > 8000.
+        && z < 9000.
+    {
+        return true;
+    }
+
+    // Chapter 2 - Basement boss entry (2-6)
+    if chapter == 2
+        && settings.splits_detailed_cp_2_6_0_pause_pos
+        && x > 5500.
+        && x < 9500.
+        && y > 5000.
+        && y < 12000.
+        && z < 4000.
+    {
+        return true;
+    }
+
+    // Chapter 3 - Inside Well (3-2)
+    if chapter == 3
+        && settings.splits_detailed_cp_3_2_0_pause_pos
+        && x > 15800.
+        && x < 17000.
+        && y > 10900.
+        && y < 11900.
+        && z < 2000.
+    {
+        return true;
+    }
+
+    // Chapter 3 - QVM inside Manor (3-4)
+    if chapter == 3
+        && settings.splits_detailed_cp_3_4_0_pause_pos
+        && x > -28000.
+        && x < -26000.
+        && y > 2000.
+        && y < 3400.
+        && z > 200.
+        && z < 1200.
+    {
+        return true;
+    }
+
+    // Chapter 4 - Alpine intro (4-99)
+    if chapter == 4
+        && settings.splits_detailed_cp_4_99_0_pause_pos
+        && x > 37000.
+        && x < 41000.
+        && y > 47000.
+        && y < 51000.
+        && z > -14000.
+        && z < -5000.
+    {
+        return true;
     }
 
     false
