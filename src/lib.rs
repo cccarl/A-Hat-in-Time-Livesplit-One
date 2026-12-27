@@ -175,8 +175,6 @@ async fn main() {
                             last_split_time,
                             previous_chapter,
                             current_volume_split_key,
-                            game_state.game_timer_is_paused.current == 1
-                                && game_state.game_timer_is_paused.old == 0,
                         );
                     }
 
@@ -211,17 +209,16 @@ fn start(game_state: &GameState, settings: &Settings) -> bool {
     match settings.timer_mode {
         TimerMode::FullGame => {
             if settings.start_new_file {
-                return game_state.timer_state.current == 1
+                game_state.timer_state.current == 1
                     && game_state.timer_state.old == 0
                     && (game_state.time_piece_count.current == 0
-                        || game_state.time_piece_count.current == -1);
+                        || game_state.time_piece_count.current == -1)
             } else {
-                return game_state.timer_state.current == 1 && game_state.timer_state.old == 0;
+                game_state.timer_state.current == 1 && game_state.timer_state.old == 0
             }
         }
         TimerMode::IL => {
-            return game_state.act_timer_is_visible.current == 1
-                && game_state.accum_act_time.current == 0.;
+            game_state.act_timer_is_visible.current == 1 && game_state.accum_act_time.current == 0.
         }
     }
 }
@@ -252,18 +249,18 @@ fn trigger_split(
     last_split_time: f64,
     previous_chapter: i32,
     current_volume_split_key: Option<VolumeKey>,
-    igt_was_paused: bool,
 ) -> bool {
+    let igt_was_paused =
+        game_state.game_timer_is_paused.current == 1 && game_state.game_timer_is_paused.old == 0;
     let s_since_last_split = game_state.game_time.current - last_split_time;
 
     // simple splits
-    if settings.split_simple_tp {
-        if game_state.time_piece_count.current == game_state.time_piece_count.old + 1
+    if settings.split_simple_tp
+        && (game_state.time_piece_count.current == game_state.time_piece_count.old + 1
             || (game_state.just_got_time_piece.current == 1
-                && game_state.just_got_time_piece.old == 0)
-        {
-            return true;
-        }
+                && game_state.just_got_time_piece.old == 0))
+    {
+        return true;
     }
 
     if settings.split_simple_act_entry
@@ -397,13 +394,30 @@ fn trigger_split(
             if igt_was_paused
                 && game_state.checkpoint.current == 59
                 && game_state.act.current == 6
+                && game_state.chapter.current == 1
                 && settings.splits_detailed_cp_1_6_59_pause
             {
                 return true;
             }
 
-            // TODO
-            // custom act entry
+            // act entry
+            if igt_was_paused
+                && settings.timer_mode == TimerMode::FullGame
+                && game_state.act_timer_is_visible.current == 1
+                && game_state.act_timer_is_visible.old == 0
+            {
+                let chapter_act_entry_key = settings
+                    .build_act_entry_key(game_state.chapter.current, game_state.act.current);
+                let chapter_only_act_entry_key = settings.build_act_entry_key_with_chapter_only(
+                    game_state.chapter.current,
+                    game_state.act.current,
+                );
+                if settings.setting_enabled(&chapter_act_entry_key)
+                    || settings.setting_enabled(&chapter_only_act_entry_key)
+                {
+                    return true;
+                }
+            }
         }
     }
 
@@ -693,12 +707,12 @@ fn trigger_split_at_pos(volume_key: VolumeKey, x: f32, y: f32, z: f32) -> bool {
             }
         }
         VolumeKey::IllnessBirdhouse => {
-            if z > -9680. && z < -9680. {
+            if z < -9680. {
                 return true;
             }
         }
         VolumeKey::IllnessWindmill => {
-            if z > -4230. && z < -4230. {
+            if z < -4230. {
                 return true;
             }
         }

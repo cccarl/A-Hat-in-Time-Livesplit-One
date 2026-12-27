@@ -838,6 +838,22 @@ impl Settings {
         let _ = write!(&mut key, "splits_detailed_pos_{chapter}_{act}");
         key
     }
+    pub fn build_act_entry_key(&self, chapter: i32, act: i32) -> ArrayString<STRING_SIZE> {
+        let mut key = ArrayString::new();
+        let _ = write!(key, "splits_detailed_{chapter}_{act}_entry");
+        key
+    }
+    pub fn build_act_entry_key_with_chapter_only(
+        &self,
+        chapter: i32,
+        act: i32,
+    ) -> ArrayString<STRING_SIZE> {
+        // For chapters 5 and 7 which have entry splits that don't depend on an act number
+        let act_number = if chapter == 5 || chapter == 7 { 1 } else { act };
+        let mut key = ArrayString::new();
+        let _ = write!(key, "splits_detailed_{chapter}_{act_number}_entry");
+        key
+    }
 
     pub fn setting_enabled(&self, key: &str) -> bool {
         let settings_map = Map::load();
