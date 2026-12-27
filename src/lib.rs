@@ -175,7 +175,8 @@ async fn main() {
                             last_split_time,
                             previous_chapter,
                             current_volume_split_key,
-                            game_state.game_timer_is_paused.changed(),
+                            game_state.game_timer_is_paused.current == 1
+                                && game_state.game_timer_is_paused.old == 0,
                         );
                     }
 
@@ -392,10 +393,17 @@ fn trigger_split(
                 return true;
             }
 
+            // paused with certain checkpoint (hardcoded to heating up mafia town death warp in lighthouse route)
+            if igt_was_paused
+                && game_state.checkpoint.current == 59
+                && game_state.act.current == 6
+                && settings.splits_detailed_cp_1_6_59_pause
+            {
+                return true;
+            }
+
             // TODO
             // custom act entry
-            // paused with certain checkpoint
-            //
         }
     }
 
