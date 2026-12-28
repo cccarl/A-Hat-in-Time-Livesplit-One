@@ -44,6 +44,7 @@ pub enum TimeRift {
     BlueGallery,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum VolumeKey {
     Birdhouse,
     LavaCake,
@@ -86,7 +87,7 @@ async fn main() {
                 let mut current_rift: Option<TimeRift> = None;
                 let mut last_split_time: f64 = 0.;
                 let mut previous_chapter = 0;
-                let mut current_volume_split_key: Option<VolumeKey>;
+                let mut current_volume_split_key: Option<VolumeKey> = None;
 
                 loop {
                     settings.update();
@@ -134,12 +135,18 @@ async fn main() {
                         previous_chapter = game_state.chapter.old;
                     }
 
-                    current_volume_split_key = trigger_pos_volume_key(
-                        game_state.chapter.current,
-                        game_state.hat_kid_pos.current.x,
-                        game_state.hat_kid_pos.current.y,
-                        game_state.hat_kid_pos.current.z,
-                    );
+                    if current_volume_split_key.is_none() {
+                        current_volume_split_key = trigger_pos_volume_key(
+                            game_state.chapter.current,
+                            game_state.hat_kid_pos.current.x,
+                            game_state.hat_kid_pos.current.y,
+                            game_state.hat_kid_pos.current.z,
+                        );
+                        if current_volume_split_key.is_some() {
+                            print_message("New volume key triggered!");
+                            print_message(volume_key_to_string(&current_volume_split_key));
+                        }
+                    }
                     if game_state.game_timer_is_paused.current == 1 {
                         current_volume_split_key = None;
                     }
@@ -178,20 +185,16 @@ async fn main() {
                         );
                     }
 
-                    match settings.timer_mode {
-                        TimerMode::FullGame => {
-                            if game_state.game_time.increased() && should_split {
-                                asr::timer::split();
-                                should_split = false;
-                                last_split_time = game_state.game_time.current;
-                            }
-                        }
-                        TimerMode::IL => {
-                            if game_state.act_time.increased() && should_split {
-                                asr::timer::split();
-                                should_split = false;
-                            }
-                        }
+                    let split_and_cleanup = match settings.timer_mode {
+                        TimerMode::FullGame => game_state.game_time.increased() && should_split,
+                        TimerMode::IL => game_state.act_time.increased() && should_split,
+                    };
+
+                    if split_and_cleanup {
+                        asr::timer::split();
+                        should_split = false;
+                        last_split_time = game_state.game_time.current;
+                        current_volume_split_key = None;
                     }
 
                     next_tick().await;
@@ -259,6 +262,8 @@ fn trigger_split(
         && (game_state.time_piece_count.current == game_state.time_piece_count.old + 1
             || (game_state.just_got_time_piece.current == 1
                 && game_state.just_got_time_piece.old == 0))
+        // always split on completing finale
+        || (game_state.timer_state.changed() && game_state.timer_state.current == 2)
     {
         return true;
     }
@@ -373,6 +378,7 @@ fn trigger_split(
                         game_state.hat_kid_pos.current.z,
                     )
                 {
+                    print_message("Position split triggered.");
                     return true;
                 }
             }
@@ -444,6 +450,19 @@ fn time_rift_name(rift: TimeRift) -> &'static str {
         TimeRift::BlueBalcony => "Blue - Balcony",
         TimeRift::BlueLab => "Blue - Lab",
         TimeRift::BlueGallery => "Blue - Gallery",
+    }
+}
+
+fn volume_key_to_string(key: &Option<VolumeKey>) -> &'static str {
+    match key {
+        Some(VolumeKey::Birdhouse) => "Birdhouse",
+        Some(VolumeKey::LavaCake) => "Lava Cake",
+        Some(VolumeKey::Windmill) => "Windmill",
+        Some(VolumeKey::TwilightBell) => "Twilight Bell",
+        Some(VolumeKey::IllnessBirdhouse) => "Illness Birdhouse",
+        Some(VolumeKey::IllnessWindmill) => "Illness Windmill",
+        Some(VolumeKey::Slap) => "Slap",
+        None => "None",
     }
 }
 

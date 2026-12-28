@@ -88,11 +88,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_1: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    ///
-    /// Triggers on the loading screen after getting the time piece.
-    pub splits_detailed_tp_1_1_delayed: bool,
 
     #[heading_level = 2]
     /// Barrel Battle
@@ -107,9 +102,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_2: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_1_2_delayed: bool,
 
     #[heading_level = 2]
     /// She Came From Outer Space
@@ -124,9 +116,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_3: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_1_3_delayed: bool,
 
     #[heading_level = 2]
     /// Down With The Mafia!
@@ -149,9 +138,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_4: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_1_4_delayed: bool,
 
     #[heading_level = 2]
     /// Cheating The Race
@@ -163,9 +149,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_5: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_1_5_delayed: bool,
 
     #[heading_level = 2]
     /// Heating Up Mafia Town
@@ -182,9 +165,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_6: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_1_6_delayed: bool,
 
     #[heading_level = 2]
     /// The Golden Vault
@@ -196,9 +176,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_7: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_1_7_delayed: bool,
 
     #[heading_level = 1]
     /// Battle of the Birds
@@ -219,9 +196,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_1: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_2_1_delayed: bool,
 
     #[heading_level = 2]
     /// Murder on the Owl Express
@@ -233,9 +207,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_2: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_2_2_delayed: bool,
 
     #[heading_level = 2]
     /// Picture Perfect
@@ -247,9 +218,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_3: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_2_3_delayed: bool,
 
     #[heading_level = 2]
     /// Train Rush
@@ -267,9 +235,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_4: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_2_4_delayed: bool,
 
     #[heading_level = 2]
     /// The Big Parade
@@ -290,9 +255,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_5: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_2_5_delayed: bool,
 
     #[heading_level = 2]
     /// Award Ceremony
@@ -309,9 +271,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_6: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_2_6_delayed: bool,
 
     #[heading_level = 1]
     /// Subcon Forest
@@ -327,9 +286,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_1: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_3_1_delayed: bool,
 
     #[heading_level = 2]
     /// The Subcon Well
@@ -344,9 +300,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_2: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_3_2_delayed: bool,
 
     #[heading_level = 2]
     /// Toilet of Doom
@@ -361,9 +314,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_3: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_3_3_delayed: bool,
 
     #[heading_level = 2]
     /// Queen Vanessa's Manor
@@ -378,9 +328,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_4: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_3_4_delayed: bool,
 
     #[heading_level = 2]
     /// Mail Delivery Service
@@ -392,9 +339,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_5: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_3_5_delayed: bool,
 
     #[heading_level = 2]
     /// Your Contract Has Expired
@@ -409,9 +353,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_6: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_3_6_delayed: bool,
 
     #[heading_level = 1]
     /// Alpine Skyline
@@ -506,9 +447,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_6_1: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_6_1_delayed: bool,
 
     #[heading_level = 2]
     /// Ship Shape
@@ -523,9 +461,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_6_2: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_6_2_delayed: bool,
 
     #[heading_level = 2]
     /// Rock The Boat
@@ -546,9 +481,6 @@ pub struct Settings {
     #[default = true]
     /// Time Piece
     pub splits_detailed_tp_6_3: bool,
-    #[default = false]
-    /// Delayed Time Piece
-    pub splits_detailed_tp_6_3_delayed: bool,
 
     #[heading_level = 1]
     /// Nyakuza Metro
