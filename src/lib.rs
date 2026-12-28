@@ -22,6 +22,11 @@ asr::panic_handler!();
 
 const PROCESS_NAME: &str = "HatinTimeGame.exe";
 
+enum SplitType {
+    Instant,
+    WaitForIGT,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TimeRift {
     PurpleMafiaOfCooks,
@@ -85,7 +90,7 @@ async fn main() {
 
                 print_message("Finished init! Entering main loop");
 
-                let mut should_split = false;
+                let mut should_split = None;
                 let mut just_entered_rift = false;
                 let mut current_rift: Option<TimeRift> = None;
                 let mut last_split_time: f64 = 0.;
@@ -179,7 +184,7 @@ async fn main() {
 
                     // the time piece count doesn't always count up in sync with the IGT updating
                     // so make sure that the next split happens when the timer updates, and not a frame early
-                    if !should_split {
+                    if should_split.is_none() {
                         should_split = trigger_split(
                             &game_state,
                             &settings,
@@ -191,14 +196,20 @@ async fn main() {
                         );
                     }
 
-                    let split_and_cleanup = match settings.timer_mode {
-                        TimerMode::FullGame => game_state.game_time.increased() && should_split,
-                        TimerMode::IL => game_state.act_time.increased() && should_split,
+                    let split_and_cleanup = match &should_split {
+                        Some(split_type) => match &split_type {
+                            SplitType::Instant => true,
+                            SplitType::WaitForIGT => match &settings.timer_mode {
+                                TimerMode::FullGame => game_state.game_time.increased(),
+                                TimerMode::IL => game_state.act_time.increased(),
+                            },
+                        },
+                        None => false,
                     };
 
                     if split_and_cleanup {
                         asr::timer::split();
-                        should_split = false;
+                        should_split = None;
                         last_split_time = game_state.game_time.current;
                         current_volume_split_key = None;
                     }
@@ -258,9 +269,9 @@ fn trigger_split(
     last_split_time: f64,
     previous_chapter: i32,
     current_volume_split_key: Option<VolumeKey>,
-) -> bool {
+) -> Option<SplitType> {
     if !settings.split {
-        return false;
+        return None;
     }
 
     let igt_was_paused =
@@ -275,7 +286,7 @@ fn trigger_split(
         // always split on completing finale
         || (game_state.timer_state.changed() && game_state.timer_state.current == 2)
     {
-        return true;
+        return Some(SplitType::WaitForIGT);
     }
 
     if settings.split_simple_act_entry
@@ -284,7 +295,7 @@ fn trigger_split(
         && current_rift.is_none()
         && settings.timer_mode != TimerMode::IL
     {
-        return true;
+        return Some(SplitType::Instant);
     }
 
     if settings.split_simple_dw_bth
@@ -292,7 +303,7 @@ fn trigger_split(
         && game_state.chapter.old != 97
         && s_since_last_split > 9.
     {
-        return true;
+        return Some(SplitType::Instant);
     }
 
     if settings.split_simple_std
@@ -301,18 +312,18 @@ fn trigger_split(
         && game_state.chapter.current == 3
         && previous_chapter == 5
     {
-        return true;
+        return Some(SplitType::WaitForIGT);
     }
 
     if settings.splits_simple_yarn && game_state.yarn.current == game_state.yarn.old + 1 {
-        return true;
+        return Some(SplitType::Instant);
     }
 
     if settings.splits_simple_cp
         && game_state.checkpoint.increased()
         && game_state.checkpoint.current != 0
     {
-        return true;
+        return Some(SplitType::Instant);
     }
 
     // act and rift entry splits
@@ -323,7 +334,7 @@ fn trigger_split(
         just_entered_rift,
         s_since_last_split,
     ) {
-        return true;
+        return Some(SplitType::Instant);
     }
 
     // detailed splits
@@ -335,7 +346,7 @@ fn trigger_split(
                 || game_state.just_got_time_piece.current == 1)
                 && game_state.just_got_time_piece.old == 0
             {
-                return true;
+                return Some(SplitType::WaitForIGT);
             }
 
             // checkpoint
@@ -343,7 +354,7 @@ fn trigger_split(
                 && game_state.checkpoint.current != 0
                 && settings.check_rift_checkpoint_setting(&rift)
             {
-                return true;
+                return Some(SplitType::Instant);
             }
         }
         None => {
@@ -362,7 +373,7 @@ fn trigger_split(
                     && (settings.setting_enabled(&chapter_act_tp_setting)
                         || settings.setting_enabled(&chapter_act_tp_cp_setting))
                 {
-                    return true;
+                    return Some(SplitType::Instant);
                 }
             }
 
@@ -374,7 +385,7 @@ fn trigger_split(
                     game_state.checkpoint.current,
                 );
                 if settings.setting_enabled(&chapter_act_cp_setting) {
-                    return true;
+                    return Some(SplitType::Instant);
                 }
             }
 
@@ -391,7 +402,7 @@ fn trigger_split(
                     )
                 {
                     print_message("Position split triggered.");
-                    return true;
+                    return Some(SplitType::Instant);
                 }
             }
 
@@ -405,7 +416,7 @@ fn trigger_split(
                     game_state.hat_kid_pos.current.z,
                 )
             {
-                return true;
+                return Some(SplitType::Instant);
             }
 
             // paused with certain checkpoint (hardcoded to heating up mafia town death warp in lighthouse route)
@@ -415,12 +426,12 @@ fn trigger_split(
                 && game_state.chapter.current == 1
                 && settings.splits_detailed_cp_1_6_59_pause
             {
-                return true;
+                return Some(SplitType::Instant);
             }
         }
     }
 
-    false
+    None
 }
 
 fn check_entry_split(
