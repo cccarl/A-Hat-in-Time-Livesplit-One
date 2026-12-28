@@ -259,6 +259,10 @@ fn trigger_split(
     previous_chapter: i32,
     current_volume_split_key: Option<VolumeKey>,
 ) -> bool {
+    if !settings.split {
+        return false;
+    }
+
     let igt_was_paused =
         game_state.game_timer_is_paused.current == 1 && game_state.game_timer_is_paused.old == 0;
     let s_since_last_split = game_state.game_time.current - last_split_time;
@@ -311,6 +315,17 @@ fn trigger_split(
         return true;
     }
 
+    // act and rift entry splits
+    if check_entry_split(
+        game_state,
+        settings,
+        current_rift,
+        just_entered_rift,
+        s_since_last_split,
+    ) {
+        return true;
+    }
+
     // detailed splits
     match current_rift {
         Some(rift) => {
@@ -327,15 +342,6 @@ fn trigger_split(
             if game_state.checkpoint.increased()
                 && game_state.checkpoint.current != 0
                 && settings.check_rift_checkpoint_setting(&rift)
-            {
-                return true;
-            }
-
-            // entry
-            if settings.timer_mode == TimerMode::FullGame
-                && just_entered_rift
-                && settings.check_rift_entry_setting(&rift)
-                && s_since_last_split > 2.
             {
                 return true;
             }
@@ -411,29 +417,40 @@ fn trigger_split(
             {
                 return true;
             }
-
-            // act entry
-            if igt_was_paused
-                && settings.timer_mode == TimerMode::FullGame
-                && game_state.act_timer_is_visible.current == 1
-                && game_state.act_timer_is_visible.old == 0
-            {
-                let chapter_act_entry_key = settings
-                    .build_act_entry_key(game_state.chapter.current, game_state.act.current);
-                let chapter_only_act_entry_key = settings.build_act_entry_key_with_chapter_only(
-                    game_state.chapter.current,
-                    game_state.act.current,
-                );
-                if settings.setting_enabled(&chapter_act_entry_key)
-                    || settings.setting_enabled(&chapter_only_act_entry_key)
-                {
-                    return true;
-                }
-            }
         }
     }
 
     false
+}
+
+fn check_entry_split(
+    game_state: &GameState,
+    settings: &Settings,
+    current_rift: Option<TimeRift>,
+    just_entered_rift: bool,
+    seconds_since_last_split: f64,
+) -> bool {
+    if settings.timer_mode != TimerMode::FullGame {
+        return false;
+    }
+
+    if let Some(rift) = current_rift {
+        return just_entered_rift
+            && settings.check_rift_entry_setting(&rift)
+            && seconds_since_last_split > 2.;
+    }
+
+    if game_state.act_timer_is_visible.current != 1 || game_state.act_timer_is_visible.old != 0 {
+        return false;
+    }
+
+    let chapter_act_entry_key =
+        settings.build_act_entry_key(game_state.chapter.current, game_state.act.current);
+    let chapter_only_act_entry_key = settings
+        .build_act_entry_key_with_chapter_only(game_state.chapter.current, game_state.act.current);
+
+    settings.setting_enabled(&chapter_act_entry_key)
+        || settings.setting_enabled(&chapter_only_act_entry_key)
 }
 
 fn time_rift_name(rift: TimeRift) -> &'static str {
