@@ -254,7 +254,8 @@ fn reset(game_state: &GameState, settings: &Settings) -> bool {
 
     if settings.timer_mode == TimerMode::IL {
         return (game_state.act_timer_is_visible.current == 0
-            && game_state.act_timer_is_visible.old == 1)
+            && game_state.act_timer_is_visible.old == 1
+            && game_state.timer_state.current != 2)
             || (game_state.act_time.decreased() && game_state.act_time.current == 0.);
     }
 

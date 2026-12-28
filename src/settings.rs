@@ -384,8 +384,6 @@ pub struct Settings {
     pub splits_detailed_pos_5_1: bool,
     /// Hyper Zone
     pub splits_detailed_cp_5_1_10: bool,
-    /// Time Pieces
-    pub splits_detailed_tp_5: bool,
 
     #[heading_level = 1]
     /// The Arctic Cruise
@@ -794,7 +792,6 @@ impl Settings {
                 "splits_detailed_tp_3_5",
                 "splits_detailed_tp_3_6",
                 "splits_detailed_tp_4",
-                "splits_detailed_tp_5",
                 "splits_detailed_tp_6_1",
                 "splits_detailed_tp_6_2",
                 "splits_detailed_tp_6_3",
