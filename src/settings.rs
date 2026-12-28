@@ -106,15 +106,12 @@ pub struct Settings {
     /// Welcome to Mafia Town
     _split_detailed_act_1_1: Title,
 
-    #[default = false]
     /// Act Entry
     ///
     /// Also triggers when entering a time rift from this chapter using the telescope.
     pub splits_detailed_entry_1_1: bool,
-    #[default = false]
     /// Umbrella Fight
     pub splits_detailed_cp_1_1_1: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_1: bool,
 
@@ -122,13 +119,10 @@ pub struct Settings {
     /// Barrel Battle
     _split_detailed_act_1_2: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_1_2: bool,
-    #[default = false]
     /// Battle Start
     pub splits_detailed_cp_1_2_1: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_2: bool,
 
@@ -136,13 +130,10 @@ pub struct Settings {
     /// She Came From Outer Space
     _split_detailed_act_1_3: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_1_3: bool,
-    #[default = false]
     /// Scare
     pub splits_detailed_cp_1_3_1: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_3: bool,
 
@@ -150,21 +141,16 @@ pub struct Settings {
     /// Down With The Mafia!
     _split_detailed_act_1_4: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_1_4: bool,
-    #[default = false]
     /// Enter HQ
     ///
     /// Triggers when entering Mafia HQ after the timer pauses.
     pub splits_detailed_cp_1_4_0_pause_pos: bool,
-    #[default = false]
     /// Vent
     pub splits_detailed_cp_1_4_1: bool,
-    #[default = false]
     /// Boss
     pub splits_detailed_cp_1_4_2: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_4: bool,
 
@@ -172,10 +158,8 @@ pub struct Settings {
     /// Cheating The Race
     _split_detailed_act_1_5: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_1_5: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_5: bool,
 
@@ -183,15 +167,12 @@ pub struct Settings {
     /// Heating Up Mafia Town
     _split_detailed_act_1_6: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_1_6: bool,
-    #[default = false]
     /// Death
     ///
     /// Only recommended for routes that do the beach faucet after the death as the last one.
     pub splits_detailed_cp_1_6_59_pause: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_6: bool,
 
@@ -199,10 +180,8 @@ pub struct Settings {
     /// The Golden Vault
     _split_detailed_act_1_7: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_1_7: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_1_7: bool,
 
@@ -214,15 +193,12 @@ pub struct Settings {
     /// Dead Bird Studio
     _split_detailed_act_2_1: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_2_1: bool,
-    #[default = false]
     /// Warp Exploit
     ///
     /// Only recommended for routes that use the warp exploit.
     pub splits_detailed_cp_2_1_5: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_1: bool,
 
@@ -230,10 +206,8 @@ pub struct Settings {
     /// Murder on the Owl Express
     _split_detailed_act_2_2: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_2_2: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_2: bool,
 
@@ -241,10 +215,8 @@ pub struct Settings {
     /// Picture Perfect
     _split_detailed_act_2_3: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_2_3: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_3: bool,
 
@@ -252,16 +224,12 @@ pub struct Settings {
     /// Train Rush
     _split_detailed_act_2_4: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_2_4: bool,
-    #[default = false]
     /// Intro
     pub splits_detailed_cp_2_4_1: bool,
-    #[default = false]
     /// Exit to Roof
     pub splits_detailed_cp_2_4_4: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_4: bool,
 
@@ -269,19 +237,14 @@ pub struct Settings {
     /// The Big Parade
     _split_detailed_act_2_5: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_2_5: bool,
-    #[default = false]
     /// Intro
     pub splits_detailed_cp_2_5_1: bool,
-    #[default = false]
     /// Waiting Time #1
     pub splits_detailed_cp_2_5_2: bool,
-    #[default = false]
     /// Waiting Time #2
     pub splits_detailed_cp_2_5_3: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_5: bool,
 
@@ -289,15 +252,12 @@ pub struct Settings {
     /// Award Ceremony
     _split_detailed_act_2_6: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_2_6: bool,
-    #[default = false]
     /// Elevator to Boss
     ///
     /// This is for the fake and real finale time pieces and entries.
     pub splits_detailed_cp_2_6_0_pause_pos: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_2_6: bool,
 
@@ -309,10 +269,8 @@ pub struct Settings {
     /// Contractual Obligations
     _split_detailed_act_3_1: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_3_1: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_1: bool,
 
@@ -320,13 +278,10 @@ pub struct Settings {
     /// The Subcon Well
     _split_detailed_act_3_2: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_3_2: bool,
-    #[default = false]
     /// Inside Well
     pub splits_detailed_cp_3_2_0_pause_pos: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_2: bool,
 
@@ -334,13 +289,10 @@ pub struct Settings {
     /// Toilet of Doom
     _split_detailed_act_3_3: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_3_3: bool,
-    #[default = false]
     /// Fight Start
     pub splits_detailed_cp_3_3_1: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_3: bool,
 
@@ -348,13 +300,10 @@ pub struct Settings {
     /// Queen Vanessa's Manor
     _split_detailed_act_3_4: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_3_4: bool,
-    #[default = false]
     /// Inside Manor
     pub splits_detailed_cp_3_4_0_pause_pos: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_4: bool,
 
@@ -362,10 +311,8 @@ pub struct Settings {
     /// Mail Delivery Service
     _split_detailed_act_3_5: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_3_5: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_5: bool,
 
@@ -373,13 +320,10 @@ pub struct Settings {
     /// Your Contract Has Expired
     _split_detailed_act_3_6: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_3_6: bool,
-    #[default = false]
     /// Fight Start
     pub splits_detailed_cp_3_6_1: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_3_6: bool,
 
@@ -390,41 +334,32 @@ pub struct Settings {
     /// Alpine Skyline Routes
     _split_detailed_act_4_99: Title,
 
-    #[default = false]
     /// Intro Entry
     pub splits_detailed_entry_4_99: bool,
-    #[default = false]
     /// Intro End
     ///
     /// Triggers when returning to the hub after the screen fades to white in the zipline.
     pub splits_detailed_cp_4_99_0_pause_pos: bool,
-    #[default = false]
     /// Birdhouse Arrival
     ///
     /// Triggers close to the end of the zipline.
     pub splits_detailed_pos_4_40: bool,
-    #[default = false]
     /// Lava Cake Arrival
     ///
     /// Triggers close to the end of the zipline.
     pub splits_detailed_pos_4_41: bool,
-    #[default = false]
     /// Windmill Arrival
     ///
     /// Triggers close to the end of the zipline.
     pub splits_detailed_pos_4_42: bool,
-    #[default = false]
     /// Twilight Bell Arrival
     ///
     /// Triggers close to the end of the zipline.
     pub splits_detailed_pos_4_43: bool,
-    #[default = false]
     /// The Illness Has Spread - Birdhouse Warp
     pub splits_detailed_pos_4_44: bool,
-    #[default = false]
     /// The Illness Has Spread - Windmill Warp
     pub splits_detailed_pos_4_45: bool,
-    #[default = true]
     /// Time Pieces
     pub splits_detailed_tp_4: bool,
 
@@ -435,27 +370,20 @@ pub struct Settings {
     /// Finale
     _split_detailed_act_5_1: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_5_1: bool,
-    #[default = false]
     /// Enter Castle
     ///
     /// Only recommended for individual-level runs.
     pub splits_detailed_cp_5_1_1: bool,
-    #[default = false]
     /// Big Doors 1
     pub splits_detailed_cp_5_1_2: bool,
-    #[default = false]
     /// Big Doors 2
     pub splits_detailed_cp_5_1_3: bool,
-    #[default = false]
     /// Slap
     pub splits_detailed_pos_5_1: bool,
-    #[default = false]
     /// Hyper Zone
     pub splits_detailed_cp_5_1_10: bool,
-    #[default = true]
     /// Time Pieces
     pub splits_detailed_tp_5: bool,
 
@@ -467,13 +395,10 @@ pub struct Settings {
     /// Bon Voyage!
     _split_detailed_act_6_1: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_6_1: bool,
-    #[default = false]
     /// Check-in
     pub splits_detailed_cp_6_1_3: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_6_1: bool,
 
@@ -481,13 +406,10 @@ pub struct Settings {
     /// Ship Shape
     _split_detailed_act_6_2: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_6_2: bool,
-    #[default = false]
     /// Job Start
     pub splits_detailed_cp_6_2_1: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_6_2: bool,
 
@@ -495,19 +417,14 @@ pub struct Settings {
     /// Rock The Boat
     _split_detailed_act_6_3: Title,
 
-    #[default = false]
     /// Act Entry
     pub splits_detailed_entry_6_3: bool,
-    #[default = false]
     /// Sink the Boat
     pub splits_detailed_cp_6_3_1: bool,
-    #[default = false]
     /// First Group Saved
     pub splits_detailed_cp_6_3_2: bool,
-    #[default = false]
     /// Second Group Saved
     pub splits_detailed_cp_6_3_3: bool,
-    #[default = true]
     /// Time Piece
     pub splits_detailed_tp_6_3: bool,
 
@@ -515,10 +432,8 @@ pub struct Settings {
     /// Nyakuza Metro
     _split_detailed_act_7_1: Title,
 
-    #[default = false]
     /// Any Act Entry
     pub splits_detailed_entry_7_1: bool,
-    #[default = true]
     /// Time Pieces
     pub splits_detailed_tp_7: bool,
 
@@ -530,155 +445,122 @@ pub struct Settings {
     /// Sewers
     _split_detailed_rift_blue_sewers: Title,
 
-    #[default = false]
     /// Entry
     pub tr_blue_sewers_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_sewers_cp: bool,
 
-    #[default = false]
     /// Time Piece
     pub tr_blue_sewers_tp: bool,
 
     #[heading_level = 2]
     /// Bazaar
     _split_detailed_rift_blue_bazaar: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_bazaar_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_bazaar_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_bazaar_tp: bool,
 
     #[heading_level = 2]
     /// The Owl Express
     _split_detailed_rift_blue_owl_express: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_owl_express_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_owl_express_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_owl_express_tp: bool,
 
     #[heading_level = 2]
     /// The Moon
     _split_detailed_rift_blue_moon: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_moon_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_moon_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_moon_tp: bool,
 
     #[heading_level = 2]
     /// Village
     _split_detailed_rift_blue_village: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_village_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_village_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_village_tp: bool,
 
     #[heading_level = 2]
     /// Pipe
     _split_detailed_rift_blue_pipe: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_pipe_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_pipe_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_pipe_tp: bool,
 
     #[heading_level = 2]
     /// Twilight Bell
     _split_detailed_rift_blue_twilight_bell: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_twilight_bell_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_twilight_bell_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_twilight_bell_tp: bool,
 
     #[heading_level = 2]
     /// Curly Tail Trail
     _split_detailed_rift_blue_curly_tail_trail: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_curly_tail_trail_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_curly_tail_trail_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_curly_tail_trail_tp: bool,
 
     #[heading_level = 2]
     /// Balcony
     _split_detailed_rift_blue_balcony: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_balcony_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_balcony_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_balcony_tp: bool,
 
     #[heading_level = 2]
     /// The Lab
     _split_detailed_rift_blue_lab: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_lab_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_lab_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_lab_tp: bool,
 
     #[heading_level = 2]
     /// The Gallery
     _split_detailed_rift_blue_gallery: Title,
-    #[default = false]
     /// Entry
     pub tr_blue_gallery_entry: bool,
 
-    #[default = false]
     /// Room Completed
     pub tr_blue_gallery_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_blue_gallery_tp: bool,
 
@@ -689,91 +571,70 @@ pub struct Settings {
     #[heading_level = 2]
     /// Mafia of Cooks
     _split_detailed_rift_purple_mafia_of_cooks: Title,
-    #[default = false]
     /// Entry
     pub tr_purple_mafia_of_cooks_entry: bool,
-    #[default = false]
     /// Room Completed
     pub tr_purple_mafia_of_cooks_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_purple_mafia_of_cooks_tp: bool,
 
     #[heading_level = 2]
     /// Dead Bird Studio
     _split_detailed_rift_purple_dead_bird_studio: Title,
-    #[default = false]
     /// Entry
     pub tr_purple_dead_bird_studio_entry: bool,
-    #[default = false]
     /// Room Completed
     pub tr_purple_dead_bird_studio_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_purple_dead_bird_studio_tp: bool,
 
     #[heading_level = 2]
     /// Sleepy Subcon
     _split_detailed_rift_purple_sleepy_subcon: Title,
-    #[default = false]
     /// Entry
     pub tr_purple_sleepy_subcon_entry: bool,
-    #[default = false]
     /// Room Completed
     pub tr_purple_sleepy_subcon_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_purple_sleepy_subcon_tp: bool,
 
     #[heading_level = 2]
     /// Alpine Skyline
     _split_detailed_rift_purple_alpine_skyline: Title,
-    #[default = false]
     /// Entry
     pub tr_purple_alpine_skyline_entry: bool,
-    #[default = false]
     /// Room Completed
     pub tr_purple_alpine_skyline_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_purple_alpine_skyline_tp: bool,
 
     #[heading_level = 2]
     /// Deep Sea
     _split_detailed_rift_purple_deep_sea: Title,
-    #[default = false]
     /// Entry
     pub tr_purple_deep_sea_entry: bool,
-    #[default = false]
     /// Room Completed
     pub tr_purple_deep_sea_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_purple_deep_sea_tp: bool,
 
     #[heading_level = 2]
     /// Rumbi Factory
     _split_detailed_rift_purple_rumbi_factory: Title,
-    #[default = false]
     /// Entry
     pub tr_purple_rumbi_factory_entry: bool,
-    #[default = false]
     /// Room Completed
     pub tr_purple_rumbi_factory_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_purple_rumbi_factory_tp: bool,
 
     #[heading_level = 2]
     /// Tour
     _split_detailed_rift_purple_tour: Title,
-    #[default = false]
     /// Entry
     pub tr_purple_tour_entry: bool,
-    #[default = false]
     /// Room Completed
     pub tr_purple_tour_cp: bool,
-    #[default = true]
     /// Time Piece
     pub tr_purple_tour_tp: bool,
 }
