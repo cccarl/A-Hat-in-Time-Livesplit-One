@@ -61,6 +61,9 @@ async fn main() {
 
     loop {
         settings.update();
+        if settings.quick_settings_check.changed() {
+            settings.load_quick_settings();
+        }
 
         let process = match Process::attach(PROCESS_NAME) {
             Some(process_found) => {
@@ -91,6 +94,9 @@ async fn main() {
 
                 loop {
                     settings.update();
+                    if settings.quick_settings_check.changed() {
+                        settings.load_quick_settings();
+                    }
                     game_state.update(&process);
 
                     // actions taken when timer unpauses

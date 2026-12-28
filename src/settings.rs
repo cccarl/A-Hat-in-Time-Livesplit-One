@@ -1,6 +1,7 @@
 use asr::{
     settings::{Gui, Map, gui::Title},
     string::ArrayString,
+    watcher::Pair,
 };
 
 use crate::TimeRift;
@@ -16,6 +17,31 @@ pub enum TimerMode {
 
     /// Individual Level
     IL,
+}
+
+#[derive(Gui, Copy, Clone, Default, PartialEq, core::cmp::Eq)]
+pub enum SettingQuickOptions {
+    #[default]
+    /// Pick An Option
+    Waiting,
+
+    /// Check Time Pieces
+    CheckTimePieces,
+
+    /// Check Act Entries
+    CheckActEntries,
+
+    /// Check Rift Entries
+    CheckRiftEntries,
+
+    /// Uncheck Time Pieces
+    UncheckTimePieces,
+
+    /// Uncheck Act Entries
+    UncheckActEntries,
+
+    /// Check Rift Entries
+    UncheckRiftEntries,
 }
 
 #[derive(Gui)]
@@ -68,6 +94,9 @@ pub struct Settings {
     ///
     /// Enable individual act, checkpoint, position, and time-piece splits.
     _split_detailed: Title,
+
+    /// Shortcuts
+    pub quick_settings_check: Pair<SettingQuickOptions>,
 
     #[heading_level = 1]
     /// Mafia Town
@@ -863,5 +892,139 @@ impl Settings {
             TimeRift::BlueLab => self.tr_blue_lab_tp,
             TimeRift::BlueGallery => self.tr_blue_gallery_tp,
         }
+    }
+
+    pub fn load_quick_settings(&mut self) {
+        let quick_setting = self.quick_settings_check.current;
+        let enabled = match quick_setting {
+            SettingQuickOptions::Waiting => return,
+            SettingQuickOptions::CheckTimePieces
+            | SettingQuickOptions::CheckActEntries
+            | SettingQuickOptions::CheckRiftEntries => true,
+            SettingQuickOptions::UncheckTimePieces
+            | SettingQuickOptions::UncheckActEntries
+            | SettingQuickOptions::UncheckRiftEntries => false,
+        };
+
+        let settings_map = Map::load();
+
+        if matches!(
+            quick_setting,
+            SettingQuickOptions::CheckTimePieces | SettingQuickOptions::UncheckTimePieces
+        ) {
+            for key in [
+                "splits_detailed_tp_1_1",
+                "splits_detailed_tp_1_2",
+                "splits_detailed_tp_1_3",
+                "splits_detailed_tp_1_4",
+                "splits_detailed_tp_1_5",
+                "splits_detailed_tp_1_6",
+                "splits_detailed_tp_1_7",
+                "splits_detailed_tp_2_1",
+                "splits_detailed_tp_2_2",
+                "splits_detailed_tp_2_3",
+                "splits_detailed_tp_2_4",
+                "splits_detailed_tp_2_5",
+                "splits_detailed_tp_2_6",
+                "splits_detailed_tp_3_1",
+                "splits_detailed_tp_3_2",
+                "splits_detailed_tp_3_3",
+                "splits_detailed_tp_3_4",
+                "splits_detailed_tp_3_5",
+                "splits_detailed_tp_3_6",
+                "splits_detailed_tp_4",
+                "splits_detailed_tp_5",
+                "splits_detailed_tp_6_1",
+                "splits_detailed_tp_6_2",
+                "splits_detailed_tp_6_3",
+                "splits_detailed_tp_7",
+                "tr_blue_sewers_tp",
+                "tr_blue_bazaar_tp",
+                "tr_blue_owl_express_tp",
+                "tr_blue_moon_tp",
+                "tr_blue_village_tp",
+                "tr_blue_pipe_tp",
+                "tr_blue_twilight_bell_tp",
+                "tr_blue_curly_tail_trail_tp",
+                "tr_blue_balcony_tp",
+                "tr_blue_lab_tp",
+                "tr_blue_gallery_tp",
+                "tr_purple_mafia_of_cooks_tp",
+                "tr_purple_dead_bird_studio_tp",
+                "tr_purple_sleepy_subcon_tp",
+                "tr_purple_alpine_skyline_tp",
+                "tr_purple_deep_sea_tp",
+                "tr_purple_rumbi_factory_tp",
+                "tr_purple_tour_tp",
+            ] {
+                settings_map.insert(key, enabled);
+            }
+        }
+
+        if matches!(
+            quick_setting,
+            SettingQuickOptions::CheckActEntries | SettingQuickOptions::UncheckActEntries
+        ) {
+            for key in [
+                "splits_detailed_entry_1_1",
+                "splits_detailed_entry_1_2",
+                "splits_detailed_entry_1_3",
+                "splits_detailed_entry_1_4",
+                "splits_detailed_entry_1_5",
+                "splits_detailed_entry_1_6",
+                "splits_detailed_entry_1_7",
+                "splits_detailed_entry_2_1",
+                "splits_detailed_entry_2_2",
+                "splits_detailed_entry_2_3",
+                "splits_detailed_entry_2_4",
+                "splits_detailed_entry_2_5",
+                "splits_detailed_entry_2_6",
+                "splits_detailed_entry_3_1",
+                "splits_detailed_entry_3_2",
+                "splits_detailed_entry_3_3",
+                "splits_detailed_entry_3_4",
+                "splits_detailed_entry_3_5",
+                "splits_detailed_entry_3_6",
+                "splits_detailed_entry_4_99",
+                "splits_detailed_entry_5_1",
+                "splits_detailed_entry_6_1",
+                "splits_detailed_entry_6_2",
+                "splits_detailed_entry_6_3",
+                "splits_detailed_entry_7_1",
+            ] {
+                settings_map.insert(key, enabled);
+            }
+        }
+
+        if matches!(
+            quick_setting,
+            SettingQuickOptions::CheckRiftEntries | SettingQuickOptions::UncheckRiftEntries
+        ) {
+            for key in [
+                "tr_blue_sewers_entry",
+                "tr_blue_bazaar_entry",
+                "tr_blue_owl_express_entry",
+                "tr_blue_moon_entry",
+                "tr_blue_village_entry",
+                "tr_blue_pipe_entry",
+                "tr_blue_twilight_bell_entry",
+                "tr_blue_curly_tail_trail_entry",
+                "tr_blue_balcony_entry",
+                "tr_blue_lab_entry",
+                "tr_blue_gallery_entry",
+                "tr_purple_mafia_of_cooks_entry",
+                "tr_purple_dead_bird_studio_entry",
+                "tr_purple_sleepy_subcon_entry",
+                "tr_purple_alpine_skyline_entry",
+                "tr_purple_deep_sea_entry",
+                "tr_purple_rumbi_factory_entry",
+                "tr_purple_tour_entry",
+            ] {
+                settings_map.insert(key, enabled);
+            }
+        }
+
+        settings_map.insert("quick_settings_check", 0);
+        settings_map.store();
     }
 }
