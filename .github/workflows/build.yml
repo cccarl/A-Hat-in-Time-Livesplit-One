@@ -26,13 +26,14 @@ jobs:
 
       - name: Build
         run: |
-          cargo b --release --locked
+          cargo build --release --target wasm32-unknown-unknown --locked
 
       - name: Release
         if: github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
-          files: target/wasm32-unknown-unknown/release/re2_remake_livesplit_one_autosplitter.wasm
+          files: target/wasm32-unknown-unknown/release/ahit_livesplit_wasm.wasm
+          overwrite_files: true
           name: Latest
           tag_name: latest
           body: This contains the latest version of the auto splitter.

@@ -40,7 +40,7 @@ pub enum SettingQuickOptions {
     /// Uncheck Act Entries
     UncheckActEntries,
 
-    /// Check Rift Entries
+    /// Uncheck Rift Entries
     UncheckRiftEntries,
 }
 
